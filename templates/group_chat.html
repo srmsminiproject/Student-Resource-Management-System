@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ group.name }} - ScholarSync</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+:root {
+    --primary-color: #4a6bdf; /* ScholarSync blue - matching group_select */
+    --secondary-color: #FFFFFF; /* White */
+    --accent-color: #6b8dff; /* Light blue accent - matching group_select */
+    --accent-hover: #09b6fa; /* Soft blue hover - matching group_select */
+    --text-color: #333333; /* Dark gray */
+    --transition-speed: 0.3s;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    background-color: #0984f8;
+    background-image: linear-gradient(to bottom, #d8eaff, #e8f4ff);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* Header and Navigation */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 5%;
+    position: relative;
+    top: 0;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: var(--text-color);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+}
+
+.logo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.logo h1 {
+    font-size: 28px;
+    position: relative;
+    transition: all var(--transition-speed);
+    color: var(--primary-color);
+}
+
+.logo h1 span {
+    color: #333;
+}
+
+#tag {
+    font-size: 14px;
+    margin-top: 5px;
+    opacity: 0.8;
+    transform: translateY(0);
+    transition: transform var(--transition-speed), opacity var(--transition-speed);
+    color: #333;
+}
+
+.logo:hover #tag {
+    transform: translateY(2px);
+    opacity: 1;
+}
+
+/* Menu Toggle Styling */
+.menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 21px;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.menu-toggle span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    background-color: var(--primary-color);
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+.menu-toggle.active span:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+}
+
+nav {
+    margin-left: auto;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 30px;
+}
+
+nav ul li {
+    display: inline;
+    position: relative;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: var(--text-color);
+    font-size: 16px;
+    font-weight: 500;
+    transition: all var(--transition-speed);
+    position: relative;
+    padding: 5px 0;
+}
+
+nav ul li a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary-color);
+    transition: all var(--transition-speed);
+}
+
+nav ul li a:hover {
+    color: var(--primary-color);
+}
+
+nav ul li a:hover::after {
+    width: 100%;
+}
+
+/* Navigation buttons */
+.navigation-buttons {
+    position: relative;
+    margin-top: 20px;
+    margin-left: 50px;
+    margin-bottom: 10px;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: 15px;
+}
+
+.back-btn, .chat-btn {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform var(--transition-speed);
+    text-decoration: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.back-btn:hover, .chat-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+}
+
+.main-container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex: 1;
+}
+
+.chat-container {
+    flex-grow: 1;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    transition: all var(--transition-speed);
+}
+
+.chat-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+}
+
+.chat-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+}
+
+.group-info {
+    text-align: left;
+}
+
+.group-description {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-top: 5px;
+}
+
+.group-members {
+    font-size: 12px;
+    background: rgba(107, 141, 255, 0.2);
+    padding: 5px 10px;
+    border-radius: 12px;
+    margin-left: 15px;
+    align-self: center;
+}
+
+.chat-messages {
+    flex-grow: 1;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.message {
+    max-width: 70%;
+    margin: 10px;
+    padding: 10px 15px;
+    border-radius: 15px;
+    background: rgba(107, 141, 255, 0.2);
+    color: var(--text-color);
+    text-align: left;
+    clear: both;
+}
+
+.message-mine {
+    float: right;
+    background: var(--accent-color);
+    align-self: flex-end;
+}
+
+.message-other {
+    float: left;
+    background: rgba(107, 141, 255, 0.2);
+    align-self: flex-start;
+}
+
+.message-user {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.message-user .user-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: rgba(107, 141, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+    background: rgba(107, 141, 255, 0.2);
+    padding: 10px;
+    border-radius: 25px;
+    align-items: center;
+    margin: 15px;
+}
+
+.chat-input input {
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    padding: 5px;
+    outline: none;
+    color: var(--text-color);
+}
+
+.chat-input input::placeholder {
+    color: rgba(51, 51, 51, 0.6);
+}
+
+.chat-input button {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    border: none;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: transform var(--transition-speed);
+}
+
+.chat-input button:hover {
+    transform: scale(1.05);
+}
+
+.assignments-members-container {
+    width: 400px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 20px;
+    margin-left: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    transition: all var(--transition-speed);
+}
+
+.assignments-members-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+}
+
+.assignments-members-container h3 {
+    margin-bottom: 20px;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 10px;
+    color: var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.assignments-members-container h3::after {
+    content: '';
+    position: absolute;
+    width: 50%;
+    height: 3px;
+    background: var(--primary-color);
+    bottom: 0;
+    left: 25%;
+}
+
+.toggle-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.toggle-buttons button {
+    background: rgba(107, 141, 255, 0.2);
+    border: none;
+    color: var(--text-color);
+    padding: 8px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all var(--transition-speed);
+}
+
+.toggle-buttons button.active {
+    background: var(--accent-color);
+    color: white;
+}
+
+.toggle-buttons button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.assignments-list, .members-list, .join-requests-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+.assignment-item, .member-item, .request-item {
+    padding: 15px;
+    background-color: rgba(245, 247, 255, 0.9);
+    color: var(--text-color);
+    margin: 10px 0;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-weight: bold;
+    transition: all var(--transition-speed);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid var(--primary-color);
+}
+
+.assignment-item:hover, .member-item:hover, .request-item:hover {
+    background-color: rgba(232, 237, 255, 0.95);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    border-left: 6px solid var(--accent-color);
+}
+
+.assignment-item h4, .member-item h4, .request-item h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.assignment-item p, .member-item p, .request-item p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.assignment-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.assignment-actions button {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all var(--transition-speed);
+}
+
+.assignment-actions button:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+}
+
+.assignment-actions button:disabled {
+    background: #4CAF50;
+    cursor: not-allowed;
+}
+
+.add-assignment-btn, .manage-requests-btn {
+    margin-top: 25px;
+    padding: 12px 30px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all var(--transition-speed);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.add-assignment-btn::before, .manage-requests-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.7s;
+    z-index: -1;
+}
+
+.add-assignment-btn:hover, .manage-requests-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+}
+
+.add-assignment-btn:hover::before, .manage-requests-btn:hover::before {
+    left: 100%;
+}
+
+.add-assignment-btn:active, .manage-requests-btn:active {
+    transform: translateY(1px);
+}
+
+.request-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.request-actions button {
+    background: rgba(107, 141, 255, 0.2);
+    border: none;
+    color: var(--text-color);
+    padding: 5px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all var(--transition-speed);
+}
+
+.request-actions button:hover {
+    transform: scale(1.05);
+}
+
+.request-actions button.accept {
+    background: #4CAF50;
+    color: white;
+}
+
+.request-actions button.reject {
+    background: #F44336;
+    color: white;
+}
+
+.no-assignments-message {
+    text-align: center;
+    color: rgba(51, 51, 51, 0.7);
+    font-style: italic;
+    padding: 20px;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    nav ul {
+        gap: 20px;
+    }
+    
+    nav ul li a {
+        font-size: 16px;
+    }
+    
+    .main-container {
+        flex-direction: column;
+    }
+    
+    .assignments-members-container {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 20px 5%;
+    }
+    
+    .main-container {
+        padding: 10px;
+    }
+    
+    .navigation-buttons {
+        margin-left: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    header {
+        padding: 15px;
+    }
+    
+    .menu-toggle {
+        display: flex;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+    }
+    
+    nav {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 70%;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 80px 20px 0;
+        transition: right 0.3s ease;
+        z-index: 90;
+        box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    nav.active {
+        right: 0;
+    }
+    
+    nav ul {
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+    }
+    
+    nav ul li {
+        margin: 0;
+    }
+    
+    nav ul li a {
+        font-size: 18px;
+        display: block;
+        padding: 10px;
+    }
+    
+    .navigation-buttons {
+        position: relative;
+        margin: 20px auto;
+        justify-content: center;
+        left: 0;
+    }
+}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo animate__animated animate__fadeInLeft">
+            <h1>Scholar<span>Sync</span></h1>
+            <p id="tag">Connect and Learn</p>
+        </div>
+        <div class="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul class="animate__animated animate__fadeInRight">
+                <li><a href="/home">Home</a></li>
+                <li><a href="/notes">Notes</a></li>
+                <li><a href="/q_and_a">Q&A</a></li>
+                <li><a href="/group">Study Group</a></li>
+                <li><a href="#">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="navigation-buttons">
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <a href="/group/{{ group._id }}/msg" class="chat-btn">
+            <i class="fas fa-comments"></i> Chat
+        </a>
+    </div>
+
+    <div class="main-container">
+        <div class="chat-container">
+            <!-- Chat messages and input section -->
+        </div>
+
+        <div class="assignments-members-container">
+            <h3>Assignments & Members</h3>
+            <div class="toggle-buttons">
+                <button id="toggle-assignments" class="active">Assignments</button>
+                <button id="toggle-members">Members</button>
+                {% if group.admin_id == session.get('user_id') %}
+                <button id="toggle-requests">Join Requests</button>
+                {% endif %}
+            </div>
+
+            <div id="assignments-list" class="assignments-list">
+                <!-- Assignments will be dynamically populated here -->
+                <div class="no-assignments-message" id="no-assignments-message">No assignments found.</div>
+            </div>
+
+            <div id="members-list" class="members-list" style="display: none;">
+                <!-- Members will be dynamically populated here -->
+            </div>
+
+            {% if group.admin_id == session.get('user_id') %}
+            <div id="join-requests-list" class="join-requests-list" style="display: none;">
+                <!-- Join requests will be dynamically populated here -->
+            </div>
+            {% endif %}
+
+            {% if session.get('role') == 'teacher' %}
+            <button id="add-assignment-btn" class="add-assignment-btn">Add Assignment</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+         document.addEventListener('DOMContentLoaded', function() {
+            const groupId = "{{ group._id }}";
+            const userId = "{{ session.get('user_id') }}";
+            const isAdmin = "{{ group.admin_id == session.get('user_id') }}";
+            const isTeacher = "{{ session.get('role') == 'teacher' }}";
+
+            fetchAssignments(groupId, userId, isAdmin);
+            fetchJoinRequests(groupId);
+            fetchMembers(groupId);
+
+            const toggleAssignments = document.getElementById('toggle-assignments');
+            const toggleMembers = document.getElementById('toggle-members');
+            const toggleRequests = document.getElementById('toggle-requests');
+            const assignmentsList = document.getElementById('assignments-list');
+            const membersList = document.getElementById('members-list');
+            const joinRequestsList = document.getElementById('join-requests-list');
+
+            toggleAssignments.addEventListener('click', function() {
+                assignmentsList.style.display = 'block';
+                membersList.style.display = 'none';
+                if (joinRequestsList) joinRequestsList.style.display = 'none';
+                toggleAssignments.classList.add('active');
+                toggleMembers.classList.remove('active');
+                if (toggleRequests) toggleRequests.classList.remove('active');
+            });
+
+            toggleMembers.addEventListener('click', function() {
+                assignmentsList.style.display = 'none';
+                membersList.style.display = 'block';
+                if (joinRequestsList) joinRequestsList.style.display = 'none';
+                toggleMembers.classList.add('active');
+                toggleAssignments.classList.remove('active');
+                if (toggleRequests) toggleRequests.classList.remove('active');
+                fetchMembers(groupId);
+            });
+
+            if (toggleRequests) {
+                toggleRequests.addEventListener('click', function() {
+                    assignmentsList.style.display = 'none';
+                    membersList.style.display = 'none';
+                    joinRequestsList.style.display = 'block';
+                    toggleRequests.classList.add('active');
+                    toggleAssignments.classList.remove('active');
+                    toggleMembers.classList.remove('active');
+                    fetchJoinRequests(groupId);
+                });
+            }
+
+            const addAssignmentBtn = document.getElementById('add-assignment-btn');
+            if (addAssignmentBtn) {
+                addAssignmentBtn.addEventListener('click', function() {
+                    const title = prompt("Enter assignment title:");
+                    const dueDate = prompt("Enter due date (YYYY-MM-DD):");
+
+                    if (title && dueDate) {
+                        fetch('/add_assignment', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                group_id: groupId,
+                                title: title,
+                                due_date: dueDate
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                alert("Assignment added successfully!");
+                                fetchAssignments(groupId, userId, isAdmin);
+                            } else {
+                                alert("Failed to add assignment: " + data.error);
+                            }
+                        });
+                    }
+                });
+            }
+
+            async function fetchAssignments(groupId, userId, isAdmin) {
+                try {
+                    const assignmentsResponse = await fetch(`/group/${groupId}/assignments`);
+                    const assignmentsData = await assignmentsResponse.json();
+
+                    if (assignmentsData.success) {
+                        const assignmentsList = document.getElementById('assignments-list');
+                        assignmentsList.innerHTML = '';
+
+                        for (const assignment of assignmentsData.assignments) {
+                            // Check if the user has already submitted an answer for this assignment
+                            const submissionsResponse = await fetch(`/assignment/${assignment._id}/submissions`);
+                            const submissionsData = await submissionsResponse.json();
+
+                            let hasSubmitted = false;
+                            if (submissionsData.success) {
+                                hasSubmitted = submissionsData.submissions.some(submission => submission.user_id === userId);
+                            }
+
+                            const assignmentItem = document.createElement('div');
+                            assignmentItem.className = 'assignment-item';
+                            assignmentItem.innerHTML = `
+                                <h4>${assignment.title}</h4>
+                                <p>Due: ${assignment.due_date}</p>
+
+                                <div class="assignment-actions">
+                                    ${isTeacher === "True"
+                                        ? `<button class="view" onclick="viewSubmissions('${assignment._id}')">View Submissions</button>`
+                                        : `<button class="upload" id="upload-btn-${assignment._id}" 
+                                           onclick="${hasSubmitted ? '' : `uploadAnswer('${assignment._id}')`}" 
+                                           ${hasSubmitted ? 'disabled' : ''}>
+                                           ${hasSubmitted ? 'Submitted' : 'Upload Answer'}
+                                         </button>`
+                                    }
+                                </div>
+                            `;
+                            assignmentsList.appendChild(assignmentItem);
+                        }
+                    } else {
+                        console.error('Failed to fetch assignments:', assignmentsData.error);
+                    }
+                } catch (error) {
+                    console.error('Error fetching assignments:', error);
+                }
+            }
+
+            function fetchMembers(groupId) {
+                fetch(`/group/${groupId}/members`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const membersList = document.getElementById('members-list');
+                            membersList.innerHTML = '';
+
+                            if (data.members.length === 0) {
+                                membersList.innerHTML = '<div class="no-assignments-message">No members found.</div>';
+                            } else {
+                                data.members.forEach(member => {
+                                    const memberItem = document.createElement('div');
+                                    memberItem.className = 'member-item';
+                                    memberItem.innerHTML = `
+                                        <h4>${member.username}</h4>
+                                        <p>${member.role}</p>
+                                    `;
+                                    membersList.appendChild(memberItem);
+                                });
+                            }
+                        } else {
+                            console.error('Failed to fetch members:', data.error);
+                        }
+                    })
+                    .catch(error => console.error('Error fetching members:', error));
+            }
+
+            function fetchJoinRequests(groupId) {
+                fetch(`/group/${groupId}/join_requests`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const joinRequestsList = document.getElementById('join-requests-list');
+                            joinRequestsList.innerHTML = '';
+
+                            if (data.join_requests.length === 0) {
+                                joinRequestsList.innerHTML = '<div class="no-assignments-message">No join requests found.</div>';
+                            } else {
+                                data.join_requests.forEach(request => {
+                                    const requestItem = document.createElement('div');
+                                    requestItem.className = 'request-item';
+                                    requestItem.innerHTML = `
+                                        <h4>${request.username}</h4>
+                                        <div class="request-actions">
+                                            <button class="accept" onclick="handleJoinRequest('${request._id}', 'accept')">Accept</button>
+                                            <button class="reject" onclick="handleJoinRequest('${request._id}', 'reject')">Reject</button>
+                                        </div>
+                                    `;
+                                    joinRequestsList.appendChild(requestItem);
+                                });
+                            }
+                        } else {
+                            console.error('Failed to fetch join requests:', data.error);
+                        }
+                    })
+                    .catch(error => console.error('Error fetching join requests:', error));
+            }
+
+            window.handleJoinRequest = function(requestId, action) {
+                fetch('/manage_requests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        group_id: groupId,
+                        request_id: requestId,
+                        action: action
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`Request ${action}ed successfully!`);
+                        fetchJoinRequests(groupId);
+                        fetchMembers(groupId);
+                    } else {
+                        alert(`Failed to ${action} request: ${data.error}`);
+                    }
+                });
+            };
+
+            window.uploadAnswer = function(assignmentId) {
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.pdf,.doc,.docx';
+                fileInput.onchange = function() {
+                    const file = fileInput.files[0];
+                    if (file) {
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        formData.append('assignment_id', assignmentId);
+                        formData.append('user_id', userId);
+
+                        fetch('/upload_answer', {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                const uploadButton = document.getElementById(`upload-btn-${assignmentId}`);
+                                uploadButton.disabled = true;
+                                uploadButton.textContent = "Submitted";
+                                uploadButton.style.backgroundColor = "#4CAF50"; // Change color to green
+                                alert("Answer uploaded successfully!");
+                            } else {
+                                alert("Failed to upload answer: " + data.error);
+                            }
+                        });
+                    }
+                };
+                fileInput.click();
+            };
+
+            window.viewSubmissions = function(assignmentId) {
+                let modal = document.getElementById('submissionsModal');
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.id = 'submissionsModal';
+                    modal.className = 'modal';
+                    modal.innerHTML = `
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2>📂 Assignment Submissions</h2>
+                                <span class="close-button">&times;</span>
+                            </div>
+                            <div class="modal-body">
+                                <div id="submissions-container">
+                                    <p class="loading-text">⏳ Fetching submissions...</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    const style = document.createElement('style');
+                    style.textContent = `
+                        /* Modal Background */
+                        .modal {
+                            display: none;
+                            position: fixed;
+                            z-index: 1000;
+                            left: 0;
+                            top: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: rgba(0, 0, 0, 0.5);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        /* Modal Content */
+                        .modal-content {
+                            background: #ffffff;
+                            border-radius: 10px;
+                            width: 90%;
+                            max-width: 650px;
+                            overflow: hidden;
+                            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3);
+                            animation: fadeIn 0.3s ease-in-out;
+                        }
+
+                        /* Modal Header */
+                        .modal-header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            padding: 15px 20px;
+                            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+                            color: #ffffff;
+                            font-weight: bold;
+                            font-size: 18px;
+                        }
+
+                        .close-button {
+                            font-size: 24px;
+                            cursor: pointer;
+                            transition: 0.2s;
+                        }
+
+                        .close-button:hover {
+                            transform: scale(1.2);
+                            color: #f8f9fa;
+                        }
+
+                        /* Modal Body */
+                        .modal-body {
+                            padding: 20px;
+                            max-height: 70vh;
+                            overflow-y: auto;
+                        }
+
+                        /* Submission Loading */
+                        .loading-text {
+                            text-align: center;
+                            font-weight: bold;
+                            color: #666;
+                        }
+
+                        /* Submission List */
+                        .submissions-list {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                            gap: 15px;
+                        }
+
+                        .submission-item {
+                            background: #f8f9fa;
+                            border-radius: 6px;
+                            padding: 15px;
+                            border-left: 4px solid var(--primary-color);
+                            transition: all 0.3s ease-in-out;
+                            color: #003;
+                        }
+
+                        .submission-item h3,
+                        .submission-item p,
+                        .submission-item a {
+                            color: #000 !important;
+                        }
+
+                        .submission-item:hover {
+                            background: #eef2ff;
+                            transform: scale(1.02);
+                            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                        }
+
+                        /* Download Button */
+                        .download-button {
+                            display: inline-block;
+                            margin-top: 10px;
+                            padding: 8px 15px;
+                            background: var(--primary-color);
+                            color: #fff;
+                            border-radius: 5px;
+                            text-decoration: none;
+                            transition: background 0.3s ease-in-out;
+                        }
+
+                        .download-button:hover {
+                            background: var(--accent-color);
+                        }
+
+                        /* No Submissions Text */
+                        .no-submissions {
+                            text-align: center;
+                            padding: 20px;
+                            color: #777;
+                        }
+
+                        /* Fade In Animation */
+                        @keyframes fadeIn {
+                            from {
+                                opacity: 0;
+                                transform: translateY(-10px);
+                            }
+                            to {
+                                opacity: 1;
+                                transform: translateY(0);
+                            }
+                        }
+                    `;
+
+                    document.head.appendChild(style);
+                    document.body.appendChild(modal);
+
+                    modal.querySelector('.close-button').addEventListener('click', function() {
+                        modal.style.display = 'none';
+                    });
+
+                    window.addEventListener('click', function(event) {
+                        if (event.target === modal) {
+                            modal.style.display = 'none';
+                        }
+                    });
+                }
+
+                modal.style.display = 'flex';
+
+                const container = document.getElementById('submissions-container');
+                container.innerHTML = '<p class="loading-text">⏳ Fetching submissions...</p>';
+
+                fetch(`/assignment/${assignmentId}/submissions`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const submissions = data.submissions;
+
+                            if (submissions.length === 0) {
+                                container.innerHTML = '<div class="no-submissions">😔 No submissions found.</div>';
+                            } else {
+                                let submissionsHtml = '<div class="submissions-list">';
+
+                                submissions.forEach(submission => {
+                                    const fileName = submission.file_url.split('/').pop();
+                                    let submittedDate = "Unknown Date";
+                                    if (submission.submitted_at) {
+                                        const date = new Date(submission.submitted_at);
+                                        if (!isNaN(date.getTime())) {
+                                            submittedDate = date.toISOString().split('T')[0];
+                                        }
+                                    }
+                                    submissionsHtml += `
+                                        <div class="submission-item">
+                                            <h3>👤 ${submission.username}</h3>
+                                            <a href="${submission.file_url}" class="download-button" target="_blank">
+                                                ⬇ Download ${fileName}
+                                            </a>
+                                        </div>
+                                    `;
+                                });
+
+                                submissionsHtml += '</div>';
+                                container.innerHTML = submissionsHtml;
+                            }
+                        } else {
+                            container.innerHTML = `<div class="no-submissions">❌ Error: ${data.error || 'Failed to load submissions'}</div>`;
+                        }
+                    })
+                    .catch(error => {
+                        container.innerHTML = `<div class="no-submissions">❌ Error: ${error.message || 'Failed to fetch submissions'}</div>`;
+                    });
+            };
+        });
+
+        // Mobile menu toggle
+        document.addEventListener("DOMContentLoaded", function() {
+            document.querySelector('.menu-toggle').addEventListener('click', function() {
+                this.classList.toggle('active');
+                document.querySelector('nav').classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>

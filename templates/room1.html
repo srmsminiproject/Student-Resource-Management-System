@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ group.name }} - Group Chat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.12.0/dist/index.css">
+    <style>
+        :root {
+            --primary-color: #4b4eb5; /* Navy Blue */
+            --primary-light: #87CEEB; /* Light Blue */
+            --primary-dark: #1F0340; /* Dark Purple */
+            --primary-text: #ffffff; /* White */
+            --message-mine: #f1f0f0; /* Light Purple */
+            --message-other: #f1f0f0; /* Light Gray */
+            --bg-light: #f8f9fa; /* Light Background */
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .chat-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(46, 49, 146, 0.15);
+            border-radius: 16px;
+            overflow: hidden;
+            background-color: white;
+        }
+        
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            scroll-behavior: smooth;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 18px;
+            max-width: 75%;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            word-wrap: break-word;
+        }
+        
+        .message:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .message-mine {
+            background-color: var(--message-mine);
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-other {
+            background-color: var(--message-other);
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-user {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 3px;
+            color: #555;
+        }
+        
+        .message-content {
+            line-height: 1.4;
+        }
+        
+        .message-time {
+            font-size: 11px;
+            color: #888;
+            text-align: right;
+            margin-top: 3px;
+        }
+        
+        .sidebar {
+            background-color: var(--bg-light);
+            border-right: 1px solid #eaeaea;
+            height: calc(100vh - 56px);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 10px rgba(46, 49, 146, 0.2);
+            background-color: var(--primary-color) !important;
+        }
+        
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(46, 49, 146, 0.2);
+            border-color: var(--primary-light);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover, .btn-primary:focus {
+            background-color: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+        
+        .btn-send {
+            border-radius: 0 30px 30px 0;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+        }
+        
+        .btn-send:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .typing-indicator {
+            height: 20px;
+            padding-left: 5px;
+            color: #666;
+            font-style: italic;
+            font-size: 0.85rem;
+        }
+        
+        .user-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .status-online {
+            background-color: #4CAF50;
+        }
+        
+        .status-offline {
+            background-color: #9e9e9e;
+        }
+        
+        .member-item {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.2s ease;
+        }
+        
+        .member-item:hover {
+            background-color: rgba(46, 49, 146, 0.05);
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .loading-dots {
+            display: flex;
+        }
+        
+        .loading-dots span {
+            width: 10px;
+            height: 10px;
+            margin: 0 5px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .message-input-container {
+            position: relative;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        #message-input {
+            border-radius: 30px 0 0 30px;
+            padding: 12px 20px;
+            border: none;
+            background-color: #fff;
+        }
+        
+        .input-actions {
+            display: flex;
+            align-items: center;
+        }
+        
+        .action-button {
+            background: none;
+            border: none;
+            color: #6c757d;
+            font-size: 1.2rem;
+            padding: 0 10px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .action-button:hover {
+            color: var(--primary-color);
+        }
+        
+        .unread-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card-header.bg-primary {
+            background-color: var(--primary-color) !important;
+        }
+        
+        .attachment-preview {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .attachment-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .attachment-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .attachment-item .attachment-remove {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .attachment-file {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .attachment-file i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .attachment-file .file-name {
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        
+        .attachment-file .file-size {
+            font-size: 0.75rem;
+            color: #777;
+            margin-left: 5px;
+        }
+        
+        #file-input {
+            display: none;
+        }
+        
+        .attachment-badge {
+            position: relative;
+            top: -5px;
+            right: -5px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                height: auto;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+            
+            .chat-messages {
+                height: calc(100vh - 350px);
+                min-height: 300px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+        
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            body.dark-mode {
+                background-color: #121212;
+                color: #e0e0e0;
+            }
+            
+            body.dark-mode .chat-container {
+                background-color: #1e1e1e;
+                box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            }
+            
+            body.dark-mode .chat-messages {
+                background-color: #2a2a2a;
+                border-color: #333;
+            }
+            
+            body.dark-mode .message-mine {
+                background-color: #52266c;
+                color: #fff;
+            }
+            
+            body.dark-mode .message-other {
+                background-color: #3a3a3a;
+                color: #e0e0e0;
+            }
+            
+            body.dark-mode .sidebar {
+                background-color: #252525;
+                border-color: #333;
+            }
+            
+            body.dark-mode .card {
+                background-color: #1e1e1e;
+                border-color: #333;
+            }
+            
+            body.dark-mode .input-group, 
+            body.dark-mode #message-input {
+                background-color: #333;
+                color: #e0e0e0;
+                border-color: #444;
+            }
+            
+            body.dark-mode .action-button {
+                color: #aaa;
+            }
+            
+            body.dark-mode .action-button:hover {
+                color: #fff;
+            }
+        }
+
+        .message-actions {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .message:hover .message-actions {
+            opacity: 1;
+        }
+        
+        .message-action-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            font-size: 0.8rem;
+            padding: 2px 5px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .message-action-btn:hover {
+            color: var(--primary-color);
+        }
+        
+        .emoji-picker-container {
+            position: absolute;
+            bottom: 60px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="history.back(); return false;">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3 mb-3">
+        <div class="row chat-container">
+            <div class="col-md-3 sidebar p-0">
+                <div class="card border-0 h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>Group Members
+                            <span class="badge bg-light text-dark float-end">{{ members|length }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for member in members %}
+                            <div class="member-item d-flex align-items-center">
+                                <div class="user-status status-{{ member.online|default('offline') }}"></div>
+                                <div class="ms-2">{{ member.username }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small>Group created:</small>
+                            <small>{{ group.created_at if group.created_at else "N/A" }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-9 p-0">
+                <div class="card border-0 h-100">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-hashtag me-2"></i>{{ group.name }}
+                        </h5>
+                        <div>
+                            <button class="btn btn-sm btn-light" id="theme-toggle" title="Toggle dark mode">
+                                <i class="fas fa-moon"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light ms-2" id="refresh-btn" title="Refresh messages">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="loading" class="loading">
+                            <div class="loading-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                        <div id="chat-messages" class="chat-messages" style="display: none;">
+                            {% for message in messages %}
+                            <div class="message {% if message.user_id == session.get('user_id') %}message-mine{% else %}message-other{% endif %}" data-message-id="{{ message._id }}" data-user-id="{{ message.user_id }}">
+                                <div class="message-actions">
+                                    {% if message.user_id == session.get('user_id') %}
+                                    <button class="message-action-btn delete-message-btn" title="Delete message">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                <div class="message-user">{{ message.username }}</div>
+                                <div class="message-content">{{ message.content }}</div>
+                                {% if message.attachments and message.attachments|length > 0 %}
+                                <div class="message-attachments mt-2">
+                                    {% for attachment in message.attachments %}
+                                    {% if attachment.type == 'image' %}
+                                    <div class="attachment-item mt-1">
+                                        <img src="{{ attachment.url }}" alt="Attachment" class="img-fluid rounded">
+                                    </div>
+                                    {% else %}
+                                    <div class="attachment-file">
+                                        <i class="fas fa-file"></i>
+                                        <span class="file-name">{{ attachment.name }}</span>
+                                        <span class="file-size">{{ attachment.size }}</span>
+                                        <a href="{{ attachment.url }}" class="ms-2" download>
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <div class="message-time">
+                                    {% if message.timestamp %}
+                                        {{ message.timestamp }}
+                                    {% else %}
+                                        Unknown time
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="typing-indicator" class="typing-indicator"></div>
+                        <form id="message-form" class="mt-3">
+                            <div id="attachment-preview" class="attachment-preview"></div>
+                            <div class="input-group message-input-container">
+                                <div class="input-actions">
+                                    <label for="file-input" class="action-button" id="attachment-btn" title="Add attachment">
+                                        <i class="fas fa-paperclip"></i>
+                                        <span id="attachment-count" class="attachment-badge d-none">0</span>
+                                    </label>
+                                    <input type="file" id="file-input" multiple>
+                                </div>
+                                <input type="text" id="message-input" class="form-control" placeholder="Type a message...">
+                                <button type="submit" class="btn btn-primary btn-send">
+                                    <i class="fas fa-paper-plane me-1"></i>Send
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.4.1/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.12.0/dist/index.js"></script>
+    <script>
+        const groupId = "{{ group._id }}";
+        const userId = "{{ session.get('user_id') }}";
+        const username = "{{ session.get('username') }}";
+        
+        const socket = io();
+        const chatMessages = document.getElementById('chat-messages');
+        const loadingElement = document.getElementById('loading');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const fileInput = document.getElementById('file-input');
+        const attachmentPreview = document.getElementById('attachment-preview');
+        const attachmentCount = document.getElementById('attachment-count');
+        const themeToggle = document.getElementById('theme-toggle');
+        let typingTimeout;
+        let selectedFiles = [];
+        
+        // Check for dark mode preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark-mode');
+            themeToggle.querySelector('i').classList.replace('fa-moon', 'fa-sun');
+        }
+        
+        // Theme toggle handler
+        themeToggle.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const icon = themeToggle.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // Initialize the chat display and setup delete buttons for user's messages
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                loadingElement.style.display = 'none';
+                chatMessages.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Fix any message classes that might be incorrect (to handle refresh case)
+                document.querySelectorAll('.message').forEach(message => {
+                    const messageUserId = message.getAttribute('data-user-id');
+                    if (messageUserId === userId) {
+                        message.classList.remove('message-other');
+                        message.classList.add('message-mine');
+                        
+                        // Add delete button if it doesn't exist
+                        if (!message.querySelector('.delete-message-btn')) {
+                            const actionsDiv = message.querySelector('.message-actions') || 
+                                              document.createElement('div');
+                            
+                            if (!message.querySelector('.message-actions')) {
+                                actionsDiv.className = 'message-actions';
+                                message.appendChild(actionsDiv);
+                            }
+                            
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'message-action-btn delete-message-btn';
+                            deleteBtn.title = 'Delete message';
+                            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                            actionsDiv.appendChild(deleteBtn);
+                        }
+                    } else {
+                        message.classList.remove('message-mine');
+                        message.classList.add('message-other');
+                        
+                        // Remove delete button if it exists but shouldn't
+                        const deleteBtn = message.querySelector('.delete-message-btn');
+                        if (deleteBtn) {
+                            deleteBtn.remove();
+                        }
+                    }
+                });
+            }, 500);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.delete-message-btn')) {
+                const messageDiv = e.target.closest('.message');
+                const messageId = messageDiv.dataset.messageId;
+                
+                if (confirm('Are you sure you want to delete this message?')) {
+                    fetch(`/group/${groupId}/delete_message/${messageId}`, {
+                        method: 'DELETE'
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            messageDiv.classList.add('animate__animated', 'animate__fadeOut');
+                            setTimeout(() => {
+                                messageDiv.remove();
+                            }, 500);
+                        } else {
+                            alert('Failed to delete message: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting message:', error);
+                        alert('An error occurred while deleting the message');
+                    });
+                }
+            }
+        });
+        
+        // Handle message deleted event from server
+        socket.on('message_deleted', function(data) {
+            if (data.group_id === groupId) {
+                const messageDiv = document.querySelector(`.message[data-message-id="${data.message_id}"]`);
+                if (messageDiv) {
+                    messageDiv.classList.add('animate__animated', 'animate__fadeOut');
+                    setTimeout(() => {
+                        messageDiv.remove();
+                    }, 500);
+                }
+            }
+        });
+        
+        
+        // Refresh button handler
+        refreshBtn.addEventListener('click', function() {
+            window.location.reload(); // Simple reload for now
+        });
+
+        // File input handler
+        fileInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                handleFileSelection(files);
+            }
+        });
+        
+        // Handle file selection
+        function handleFileSelection(files) {
+            // Add files to our selected files array
+            selectedFiles = [...selectedFiles, ...files];
+            
+            // Update attachment count badge
+            attachmentCount.textContent = selectedFiles.length;
+            if (selectedFiles.length > 0) {
+                attachmentCount.classList.remove('d-none');
+            } else {
+                attachmentCount.classList.add('d-none');
+            }
+            
+            // Clear previous previews
+            attachmentPreview.innerHTML = '';
+            
+            // Create previews for each file
+            selectedFiles.forEach((file, index) => {
+                const isImage = file.type.startsWith('image/');
+                const previewElement = document.createElement('div');
+                
+                if (isImage) {
+                    previewElement.className = 'attachment-item';
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    previewElement.appendChild(img);
+                } else {
+                    previewElement.className = 'attachment-file';
+                    
+                    const icon = document.createElement('i');
+                    icon.className = getFileIcon(file.type);
+                    
+                    const fileName = document.createElement('span');
+                    fileName.className = 'file-name';
+                    fileName.textContent = file.name;
+                    
+                    const fileSize = document.createElement('span');
+                    fileSize.className = 'file-size';
+                    fileSize.textContent = formatFileSize(file.size);
+                    
+                    previewElement.appendChild(icon);
+                    previewElement.appendChild(fileName);
+                    previewElement.appendChild(fileSize);
+                }
+                
+                // Add remove button
+                const removeBtn = document.createElement('button');
+                removeBtn.className = isImage ? 'attachment-remove' : 'btn btn-sm';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.addEventListener('click', () => {
+                    selectedFiles.splice(index, 1);
+                    handleFileSelection([]); // Refresh the preview
+                });
+                
+                previewElement.appendChild(removeBtn);
+                attachmentPreview.appendChild(previewElement);
+            });
+        }
+        
+        // Get appropriate icon for file type
+        function getFileIcon(type) {
+            if (type.includes('pdf')) return 'fas fa-file-pdf';
+            if (type.includes('word') || type.includes('document')) return 'fas fa-file-word';
+            if (type.includes('excel') || type.includes('sheet')) return 'fas fa-file-excel';
+            if (type.includes('video')) return 'fas fa-file-video';
+            if (type.includes('audio')) return 'fas fa-file-audio';
+            if (type.includes('zip') || type.includes('rar')) return 'fas fa-file-archive';
+            if (type.includes('code') || type.includes('javascript') || type.includes('html')) return 'fas fa-file-code';
+            return 'fas fa-file';
+        }
+        
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        // Join the group chat room
+        socket.emit('join', { group_id: groupId });
+
+        // Handle message submission
+        document.getElementById('message-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const messageInput = document.getElementById('message-input');
+            const message = messageInput.value.trim();
+
+            if (!message && selectedFiles.length === 0) {
+                alert('Please enter a message or attach a file.');
+                return;
+            }
+
+            // Prepare attachments data for preview
+            const attachmentsData = selectedFiles.map(file => {
+                return {
+                    name: file.name,
+                    size: formatFileSize(file.size),
+                    type: file.type.startsWith('image/') ? 'image' : 'file',
+                    url: URL.createObjectURL(file)
+                };
+            });
+            
+            // Create a temporary ID for the message
+            const tempMessageId = 'temp_' + Date.now();
+            
+            // Optimistic UI update
+            const tempMessage = {
+                _id: tempMessageId,
+                user_id: userId,
+                username: username,
+                content: message,
+                timestamp: new Date().toLocaleString(),
+                attachments: attachmentsData
+            };
+            
+            // Create message element with delete button
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message message-mine animate__animated animate__fadeIn';
+            messageDiv.setAttribute('data-message-id', tempMessageId);
+            messageDiv.setAttribute('data-user-id', userId);
+            
+            
+            let messageHtml = `
+                <div class="message-actions">
+                    <button class="message-action-btn delete-message-btn" title="Delete message">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="message-user">${tempMessage.username}</div>
+                <div class="message-content">${tempMessage.content}</div>
+            `;
+            
+            // Add attachments to the message
+            if (attachmentsData.length > 0) {
+                messageHtml += '<div class="message-attachments mt-2">';
+                
+                attachmentsData.forEach(attachment => {
+                    if (attachment.type === 'image') {
+                        messageHtml += `
+                            <div class="attachment-item mt-1">
+                                <img src="${attachment.url}" alt="Attachment" class="img-fluid rounded">
+                            </div>
+                        `;
+                    } else {
+                        messageHtml += `
+                            <div class="attachment-file">
+                                <i class="${getFileIcon(attachment.type)}"></i>
+                                <span class="file-name">${attachment.name}</span>
+                                <span class="file-size">${attachment.size}</span>
+                            </div>
+                        `;
+                    }
+                });
+                
+                messageHtml += '</div>';
+            }
+            
+            messageHtml += `<div class="message-time">${tempMessage.timestamp}</div>`;
+            messageDiv.innerHTML = messageHtml;
+            
+            // Add to chat and scroll
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Create FormData to send files
+            const formData = new FormData();
+            formData.append('content', message);
+            
+            // Append all selected files
+            selectedFiles.forEach((file, index) => {
+                formData.append('attachments', file);
+            });
+
+            // Send message to server
+            fetch(`/group/${groupId}/send_message`, {
+                method: 'POST',
+                body: formData  // No Content-Type header needed for FormData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the temporary message with the actual message ID from server
+                    messageDiv.dataset.messageId = data.message_id;
+                } else {
+                    // Show error if message failed to send
+                    messageDiv.classList.add('message-error');
+                    const errorSpan = document.createElement('span');
+                    errorSpan.className = 'text-danger';
+                    errorSpan.textContent = ' (Failed to send)';
+                    messageDiv.querySelector('.message-content').appendChild(errorSpan);
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                messageDiv.classList.add('message-error');
+                const errorSpan = document.createElement('span');
+                errorSpan.className = 'text-danger';
+                errorSpan.textContent = ' (Failed to send)';
+                messageDiv.querySelector('.message-content').appendChild(errorSpan);
+            })
+            .finally(() => {
+                // Clear input and attachments
+                messageInput.value = '';
+                selectedFiles = [];
+                attachmentPreview.innerHTML = '';
+                attachmentCount.textContent = '0';
+                attachmentCount.classList.add('d-none');
+            });
+        });
+
+        // Handle typing events
+        document.getElementById('message-input').addEventListener('input', function() {
+            socket.emit('typing', { group_id: groupId, username: username });
+            
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                socket.emit('stop typing', { group_id: groupId, username: username });
+            }, 3000);
+        });
+
+        // Handle incoming messages
+        socket.on('message', function(data) {
+            // Only process messages from other users
+            if (data.group_id === groupId && data.user_id !== userId) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message message-other animate__animated animate__fadeIn';
+                messageDiv.dataset.messageId = data._id;
+                
+                let messageHtml = `
+                    <div class="message-user">${data.username}</div>
+                    <div class="message-content">${data.content || ''}</div>
+                `;
+                
+                // Handle attachments
+                if (data.attachments && data.attachments.length > 0) {
+                    messageHtml += '<div class="message-attachments mt-2">';
+                    
+                    data.attachments.forEach(attachment => {
+                        if (attachment.type === 'image') {
+                            messageHtml += `
+                                <div class="attachment-item mt-1">
+                                    <img src="${attachment.url}" alt="${attachment.name}" class="img-fluid rounded">
+                                </div>
+                            `;
+                        } else {
+                            messageHtml += `
+                                <div class="attachment-file">
+                                    <i class="${getFileIcon(attachment.contentType)}"></i>
+                                    <span class="file-name">${attachment.name}</span>
+                                    <span class="file-size">${attachment.size}</span>
+                                    <a href="${attachment.url}" class="ms-2" download>
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                </div>
+                            `;
+                        }
+                    });
+                    
+                    messageHtml += '</div>';
+                }
+                
+                messageHtml += `<div class="message-time">${new Date(data.timestamp).toLocaleString()}</div>`;
+                messageDiv.innerHTML = messageHtml;
+                
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        });
+
+        // Handle typing indicators
+        socket.on('typing', function(data) {
+            if (data.group_id === groupId && data.username !== username) {
+                typingIndicator.textContent = `${data.username} is typing...`;
+            }
+        });
+        
+        socket.on('stop typing', function(data) {
+            if (data.group_id === groupId && data.username !== username) {
+                typingIndicator.textContent = '';
+            }
+        });
+        
+        // Ensure all messages are properly classified on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const allMessages = document.querySelectorAll('.message');
+            allMessages.forEach(message => {
+                // If this message is from the current user
+                if (message.querySelector('.message-user').textContent === username) {
+                    message.classList.add('message-mine');
+                    message.classList.remove('message-other');
+                    
+                    // Make sure it has a delete button if it doesn't already
+                    if (!message.querySelector('.delete-message-btn')) {
+                        const actionsDiv = message.querySelector('.message-actions') || document.createElement('div');
+                        if (!message.querySelector('.message-actions')) {
+                            actionsDiv.className = 'message-actions';
+                            message.prepend(actionsDiv);
+                        }
+                        
+                        if (!actionsDiv.querySelector('.delete-message-btn')) {
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'message-action-btn delete-message-btn';
+                            deleteBtn.title = 'Delete message';
+                            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                            actionsDiv.appendChild(deleteBtn);
+                        }
+                    }
+                } else {
+                    message.classList.add('message-other');
+                    message.classList.remove('message-mine');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

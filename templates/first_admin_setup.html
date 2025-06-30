@@ -1,0 +1,202 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Admin Setup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Georgia:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+    :root {
+        --primary-color: #4a6bdf; /* Updated to match ScholarSync blue */
+        --secondary-color: #FFFFFF;
+        --accent-color: #6b8dff; /* Updated to match light blue accent */
+        --accent-hover: #09b6fa; /* Updated to match soft blue hover */
+        --text-color: #333333;
+        --transition-speed: 0.3s;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Georgia', serif;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        background-color: #0984f8;
+        background-image: linear-gradient(to bottom, #d8eaff, #e8f4ff); /* Updated to match group_select gradient */
+        color: var(--text-color);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 400px;
+        background: var(--secondary-color);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-weight: 600;
+        animation: slideInDown 0.8s ease-out;
+    }
+
+    @keyframes slideInDown {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    input, button {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1px solid rgba(74, 107, 223, 0.2);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        color: var(--text-color);
+        transition: all 0.3s ease;
+        margin-top: 15px;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        box-shadow: 0 0 15px rgba(107, 141, 255, 0.3);
+        background-color: rgba(255, 255, 255, 1);
+        transform: translateY(-2px);
+    }
+
+    .input-group {
+        position: relative;
+        margin-bottom: 5px;
+    }
+
+    .input-group i {
+        position: absolute;
+        left: 15px;
+        top: 27px;
+        color: var(--primary-color);
+    }
+
+    .input-with-icon {
+        padding-left: 40px;
+    }
+
+    button {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%); /* Updated gradient */
+        color: white; /* Changed to white for better contrast */
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: none;
+        margin-top: 25px;
+        transition: all 0.3s ease;
+    }
+
+    button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+        background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%); /* Updated hover gradient */
+    }
+
+    button:active {
+        transform: translateY(1px);
+    }
+
+    .form-controls {
+        animation: fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            max-width: 90%;
+            padding: 20px;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+        }
+        
+        input, button {
+            padding: 0.6rem 0.8rem;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h2>First Admin Setup</h2>
+        <form action="/first_admin_setup" method="POST" class="form-controls">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" name="username" class="input-with-icon" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" class="input-with-icon" placeholder="Email" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" name="password" class="input-with-icon" placeholder="Password" required>
+            </div>
+            <button type="submit">Create Admin Account</button>
+        </form>
+    </div>
+
+    <script>
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.querySelector('i').style.color = '#87CEEB';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.querySelector('i').style.color = '#7678de';
+            });
+        });
+    </script>
+</body>
+</html>

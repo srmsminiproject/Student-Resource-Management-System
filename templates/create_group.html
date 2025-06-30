@@ -1,0 +1,154 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Study Group</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Georgia:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #7678de;
+            --secondary-color: #FFFFFF;
+            --accent-color: #ADD8E6;
+            --accent-hover: #87CEEB;
+            --text-color: #333333;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            background: linear-gradient(to bottom, white, #add8e6);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--secondary-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1px solid rgba(46, 49, 146, 0.2);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        textarea {
+            height: 80px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(173, 216, 230, 0.3);
+            background-color: rgba(255, 255, 255, 1);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: var(--primary-color);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: none;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-color) 100%);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+    
+
+    <div class="container">
+        <h2>Create a New Study Group</h2>
+        <input type="text" id="groupName" placeholder="Group Name" required>
+        <textarea id="groupDesc" placeholder="Group Description" required></textarea>
+        <button onclick="submitGroup()">Create Group</button>
+    </div>
+    <p id="responseMessage"></p>
+
+    <script>
+        async function submitGroup() {
+            const groupName = document.getElementById("groupName").value.trim();
+            const groupDesc = document.getElementById("groupDesc").value.trim();
+
+            if (!groupName || !groupDesc) {
+                document.getElementById("responseMessage").innerText = "⚠️ Group name and Description are required!";
+                return;
+            }
+
+            try {
+                const response = await fetch("/create-group", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: groupName, description: groupDesc })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.replace("/group");
+                    flash("Group created successfully!")
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error("Error creating group:", error);
+            }
+        }
+    </script>
+</body>
+</html>

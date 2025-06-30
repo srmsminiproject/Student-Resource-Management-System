@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarSync</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        /* Base styles with EduLearn theme */
+        :root {
+            --primary-color: #4a6bdf; /* EduLearn blue */
+            --secondary-color: #FFFFFF; /* White */
+            --accent-color: #6b8dff; /* Light blue accent */
+            --accent-hover: #87CEEB; /* Soft blue hover */
+            --text-color: #333333; /* Dark gray */
+            --transition-speed: 0.3s;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            position: relative;
+            transition: all var(--transition-speed);
+            color: var(--primary-color); /* First part in blue */
+        }
+
+        .logo h1 span {
+            color: #333; /* Second part in dark gray */
+        }
+
+        .logo:hover h1::after {
+            width: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* EduLearn font */
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            background-color: #f9f9f9; /* Light background */
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Header and Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: #fff; /* White background */
+            color: var(--text-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* EduLearn shadow */
+            z-index: 100;
+        }
+
+        .logo {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        /* Remove or comment out this block
+        .logo h1 {
+            font-style: italic;
+            font-size: 28px;
+            position: relative;
+            transition: all var(--transition-speed);
+            color: var(--primary-color);
+        }
+        */
+
+        /* Remove this block to eliminate the underline effect
+        .logo h1::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width var(--transition-speed);
+        }
+        */
+
+        /* Also remove this block that controls the hover effect for the underline
+        .logo:hover h1::after {
+            width: 100%;
+        }
+        */
+
+        #tag {
+            font-size: 14px;
+            margin-top: 5px;
+            opacity: 0.8;
+            transform: translateY(0);
+            transition: transform var(--transition-speed), opacity var(--transition-speed);
+            color: #333; /* Dark text */
+        }
+
+        .logo:hover #tag {
+            transform: translateY(2px);
+            opacity: 1;
+        }
+
+        /* Menu Toggle Styling */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--primary-color); /* EduLearn blue */
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg);
+        }
+
+        nav {
+            margin-left: auto;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px; /* EduLearn spacing */
+        }
+
+        nav ul li {
+            display: inline;
+            position: relative;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text-color); /* Dark text */
+            font-size: 16px;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color); /* EduLearn blue */
+            transition: all var(--transition-speed);
+        }
+
+        nav ul li a:hover {
+            color: var(--primary-color); /* EduLearn blue */
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        /* Section Styling */
+        .section {
+            padding: 80px 0; /* EduLearn spacing */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #fff; /* White background */
+        }
+
+        .section:nth-child(even) {
+            background-color: #f5f7ff; /* Light blue background for alternating sections */
+        }
+
+        section h2 {
+            font-size: 2.5rem; /* EduLearn size */
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 15px;
+            color: #333; /* Dark text */
+        }
+
+        section h2:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color); /* EduLearn blue */
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        #home {
+            padding-top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%); /* EduLearn gradient */
+            color: white;
+        }
+
+        /* Full-width slider */
+        .slider-container {
+            width: 100%;
+            height: 50vh;
+            overflow: hidden;
+            position: relative;
+            margin: 0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* EduLearn shadow */
+        }
+
+        .slider {
+            display: flex;
+            width: 300%;
+            height: 50vh;
+            transition: transform 1s ease-in-out;
+        }
+
+        .slider img {
+            width: 100vw;
+            height: 50vh;
+            object-fit: cover;
+        }
+
+        /* Slider Navigation */
+        .slider-nav {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .slider-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5); /* Semi-transparent white */
+            margin: 0 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .slider-dot.active {
+            background: white;
+        }
+
+        .welcome-text {
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center; /* EduLearn centered text */
+        }
+
+        .welcome-text h2 {
+            font-size: 3rem; /* EduLearn size */
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .welcome-text h2:after {
+            display: none; /* Remove underline for welcome heading */
+        }
+
+        .welcome-text p {
+            font-size: 1.2rem; /* EduLearn size */
+            line-height: 1.6;
+            color: white;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Services Section */
+        #services {
+            padding: 80px 0;
+        }
+
+        .services-container {
+            display: grid; /* EduLearn grid layout */
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .service-box {
+            background: #f9f9f9; /* Light background */
+            color: #333;
+            border-radius: 10px; /* EduLearn rounded corners */
+            overflow: hidden;
+            padding: 30px;
+            text-align: center; /* EduLearn centered content */
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); /* EduLearn shadow */
+        }
+
+        .service-box:hover {
+            transform: translateY(-10px); /* EduLearn hover effect */
+        }
+
+        .service-box img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px; /* Rounded image corners */
+            margin-bottom: 20px;
+        }
+
+        .service-content {
+            padding: 0; /* Reset padding */
+            text-align: center; /* EduLearn centered text */
+        }
+
+        .service-title {
+            font-size: 1.5rem; /* EduLearn size */
+            font-weight: bold;
+            color: var(--primary-color); /* EduLearn blue */
+            margin-bottom: 15px;
+        }
+
+        .service-description {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .service-button {
+            display: inline-block;
+            background-color: var(--primary-color); /* EduLearn blue */
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px; /* EduLearn rounded button */
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .service-button:hover {
+            transform: translateY(-3px); /* EduLearn hover effect */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* EduLearn shadow */
+            background-color: #3a5bc7; /* Darker blue on hover */
+        }
+
+        /* Get Started Section */
+        #get-started {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%); /* EduLearn gradient */
+            color: white;
+        }
+
+        #get-started h2 {
+            color: white;
+        }
+
+        #get-started h2:after {
+            background-color: white;
+        }
+
+        .recommended {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1); /* Semi-transparent white */
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        .recommendation button {
+            background-color: white;
+            color: var(--primary-color); /* EduLearn blue */
+            border: none;
+            padding: 12px 30px;
+            cursor: pointer;
+            border-radius: 30px; /* EduLearn rounded button */
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .recommendation button:hover {
+            transform: translateY(-3px); /* EduLearn hover effect */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); /* EduLearn shadow */
+        }
+
+        .recommendation-item {
+            margin-bottom: 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 15px;
+        }
+
+        .recommendation-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .recommendation-item h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-item p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .recommendation-item a {
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .recommendation-item a:hover {
+            transform: translateY(-2px);
+        }
+
+        .recommendations {
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Contact Section */
+        #contact {
+            padding: 80px 0;
+            background-color: #2a2a2a; /* EduLearn dark background */
+            color: white;
+        }
+
+        #contact h2 {
+            color: white;
+        }
+
+        #contact h2:after {
+            background-color: white;
+        }
+
+        #contact p {
+            font-size: 18px;
+            margin: 10px 0;
+            color: #bbb; /* Light gray text */
+        }
+
+        #contact p a {
+            color: white;
+            transition: color 0.3s;
+        }
+
+        #contact p a:hover {
+            color: var(--accent-color); /* Light blue on hover */
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animated {
+            animation-duration: 1s;
+            animation-fill-mode: both;
+        }
+
+        .fade-in {
+            animation-name: fadeIn;
+        }
+
+        .slide-in {
+            animation-name: slideIn;
+        }
+
+        /* EduLearn CTA Section Styling */
+        .cta-button {
+            display: inline-block;
+            background-color: white;
+            color: var(--primary-color);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            nav ul {
+                gap: 15px;
+                margin-top: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .services-container {
+                grid-template-columns: 1fr; /* Single column on mobile */
+            }
+
+            .slider-container, .slider img {
+                height: 40vh;
+            }
+
+            .welcome-text h2 {
+                font-size: 2.5rem; /* Smaller on mobile */
+            }
+
+            .welcome-text p {
+                font-size: 1rem; /* Smaller on mobile */
+            }
+
+            .menu-toggle {
+                display: flex;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav ul {
+                display: none;
+            }
+
+            nav ul.active {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                background: white;
+                padding: 20px 0;
+                z-index: 100;
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            nav ul.active li a {
+                color: var(--text-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo animate__animated animate__fadeInLeft">
+            <h1>Scholar<span>Sync</span></h1>
+            <p id="tag">Connect and Learn</p>
+        </div>
+        <div class="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul class="animate__animated animate__fadeInRight">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#get-started">Get Started</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="/logout">Logout</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="section">
+        <!-- Full-width Image Slider -->
+        <div class="slider-container">
+            <div class="slider">
+                <img src="/static/images/study_group.png" alt="Study Group">
+                <img src="/static/images/qand.png" alt="QA Session">
+                <img src="/static/images/note_share.png" alt="Note Sharing">
+            </div>
+        </div>
+        <div class="slider-nav">
+            <div class="slider-dot active"></div>
+            <div class="slider-dot"></div>
+            <div class="slider-dot"></div>
+        </div>
+
+        <!-- Welcome text moved below slider -->
+        <div class="welcome-text animated fade-in">
+            <h2>Welcome to ScholarSync</h2>
+            <p>Your central hub for academic excellence, community-based learning, and knowledge sharing. Connect with peers, access resources, and elevate your educational experience.</p>
+        </div>
+    </section>
+
+    <section id="services" class="section">
+        <div class="container">
+            <h2 class="animated slide-in">Our Services</h2>
+            <div class="services-container">
+                <div class="service-box animated fade-in">
+                    <img src="/static/images/notes.jpg" alt="Notes Sharing">
+                    <div class="service-content">
+                        <div class="service-title">Notes Sharing</div>
+                        <div class="service-description">Access and share academic notes easily with fellow students. Collaborate on study materials and improve your learning efficiency.</div>
+                        <a href="/notes" class="service-button">Learn More</a>
+                    </div>
+                </div>
+                <div class="service-box animated fade-in" style="animation-delay: 0.2s;">
+                    <img src="/static/images/qanda.jpg" alt="Q&A Platform">
+                    <div class="service-content">
+                        <div class="service-title">Q&A Platform</div>
+                        <div class="service-description">Ask and answer questions in a collaborative learning environment. Get help from peers and experts in your field of study.</div>
+                        <a href="/q_and_a" class="service-button">Explore</a>
+                    </div>
+                </div>
+                <div class="service-box animated fade-in" style="animation-delay: 0.4s;">
+                    <img src="/static/images/group.jpg" alt="Discussion Forum">
+                    <div class="service-content">
+                        <div class="service-title">Discussion Forum</div>
+                        <div class="service-description">Engage in meaningful discussions on academic topics. Expand your knowledge through diverse perspectives and ideas.</div>
+                        <a href="/group" class="service-button">Join Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="get-started" class="section">
+        <div class="container">
+            <h2 class="animated slide-in">Recommended for You</h2>
+            <div class="recommended", id="recco">
+                <div class="recommendations">
+                    <div class="loading-spinner"></div>
+                    <p>Fetching personalized content...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <div class="container">
+            <h2 class="animated slide-in">Contact Us</h2>
+            <p>Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="35464045455a47417546565d5a595447464c5b561b565a58">srmsminiproject@gmail.com</a></p>
+            <p>Phone: +123 456 7890</p>
+        </div>
+    </section>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Image Slider Functionality
+            let index = 0;
+            const totalImages = document.querySelectorAll(".slider img").length;
+            const slider = document.querySelector(".slider");
+            const dots = document.querySelectorAll(".slider-dot");
+
+            function slideImages() {
+                index = (index + 1) % totalImages;
+                updateSlider();
+            }
+
+            function updateSlider() {
+                slider.style.transform = `translateX(${-index * 100}vw)`;
+
+                // Update active dot
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle("active", i === index);
+                });
+            }
+
+            // Initialize automatic slider
+            const sliderInterval = setInterval(slideImages, 4000);
+
+            // Add click events to dots for manual navigation
+            dots.forEach((dot, i) => {
+                dot.addEventListener("click", () => {
+                    index = i;
+                    updateSlider();
+
+                    // Reset the interval when manually changing slides
+                    clearInterval(sliderInterval);
+                    setInterval(slideImages, 4000);
+                });
+            });
+
+            // Smooth scrolling
+            document.querySelectorAll('nav ul li a').forEach(anchor => {
+                anchor.addEventListener('click', function(event) {
+                    if (this.getAttribute('href').startsWith('#')) {
+                        event.preventDefault();
+                        const targetId = this.getAttribute('href');
+                        const targetSection = document.querySelector(targetId);
+
+                        if (targetSection) {
+                            window.scrollTo({
+                                top: targetSection.offsetTop - 70,
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Animation on scroll
+            const animatedElements = document.querySelectorAll('.animated');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            animatedElements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                observer.observe(element);
+            });
+
+            // Fetch recommendations from backend API
+            async function fetchRecommendations() {
+                try {
+                    const response = await fetch('/api/recommendations');
+                    const data = await response.json();
+                    displayRecommendations(data);
+                } catch (error) {
+                    console.error('Error fetching recommendations:', error);
+                }
+            }
+
+            // Display recommendations on the page
+            function displayRecommendations(data) {
+                const recommendationsContainer = document.getElementById('recco');
+                recommendationsContainer.innerHTML = '';
+
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.classList.add('recommendation-item');
+                    div.innerHTML = `<h3>${item.title}</h3><p>${item.description}</p> <a href="${item.action}">View Details</a>`;
+                    recommendationsContainer.appendChild(div);
+                });
+            }
+
+            // Call the function when the page loads
+            window.onload = fetchRecommendations();
+        });
+    </script>
+</body>
+</html>

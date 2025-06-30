@@ -1,0 +1,636 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #2b3ff7;
+            --secondary-color: #3f37c9;
+            --bg-gradient-start: white;
+            --bg-gradient-end: #add8e6;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-weight: 800;
+            letter-spacing: 1px;
+            animation: fadeIn 1s ease-in-out;
+            color: var(--primary-dark);
+        }
+
+        .dashboard-container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            animation: slideInDown 0.5s ease-out;
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+        }
+
+        .dashboard-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .logout-btn {
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .logout-btn:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .logout-btn:active {
+            transform: scale(0.95);
+        }
+
+        .requests-container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+            overflow-x: auto;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            animation: slideInUp 0.5s ease-out;
+            transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+        }
+
+        .requests-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 2px;
+            background: var(--secondary-color);
+            bottom: -8px;
+            left: 20%;
+            border-radius: 10px;
+            animation: widthGrow 1s ease-out forwards;
+        }
+
+        .dashboard-subtitle {
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .button-container {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background-color: var(--primary-dark);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .notification-badge {
+            background-color: #ff5252;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: var(--text-dark);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        tr {
+            transition: background-color var(--transition-speed);
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        }
+
+        .action-links {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .approve-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .reject-btn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .action-btn i {
+            margin-right: 4px;
+        }
+
+        .requests-count {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            animation: fadeIn 1s ease-in-out;
+            color: var(--text-dark);
+        }
+
+        .empty-state {
+            padding: 1.5rem;
+            font-style: italic;
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        /* ID Card Image Styles */
+        .id-card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .id-card-img {
+            max-width: 100px;
+            max-height: 60px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            object-fit: contain;
+            background-color: #f5f5f5;
+            padding: 2px;
+            border: 1px solid #ddd;
+        }
+        
+        .id-card-placeholder {
+            width: 100px;
+            height: 60px;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            color: #777;
+            font-size: 0.8rem;
+            border: 1px dashed #ccc;
+        }
+
+        /* Modal for enlarged ID card */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            overflow: auto;
+        }
+
+        .modal-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            padding: 20px;
+            width: 80%;
+            max-width: 700px;
+            height: 90%;
+        }
+
+        .modal-img {
+            max-width: 100%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+        .close-btn {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes widthGrow {
+            from { width: 0; }
+            to { width: 60%; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-container, .requests-container {
+                padding: 1rem;
+            }
+
+            th, td {
+                padding: 8px 4px;
+                font-size: 0.8rem;
+            }
+
+            .action-links {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .action-btn {
+                padding: 5px 8px;
+                font-size: 0.7rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            .logout-btn {
+                top: 8px;
+                right: 8px;
+                padding: 5px 10px;
+                font-size: 11px;
+            }
+
+            .id-card-img {
+                max-width: 80px;
+                max-height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            th, td {
+                padding: 6px 3px;
+                font-size: 0.7rem;
+            }
+
+            .action-links {
+                flex-direction: row;
+                gap: 4px;
+            }
+
+            .action-btn {
+                padding: 4px 6px;
+                font-size: 0.6rem;
+            }
+
+            h2 {
+                font-size: 1.2rem;
+            }
+
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            button {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            .id-card-img {
+                max-width: 60px;
+                max-height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="page-title animate_animated animate_fadeIn">Admin Control Center</h1>
+    <button class="logout-btn" onclick="location.href='/admin_logout'">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+    <div class="dashboard-container animate_animated animate_fadeInDown">
+        <h2>Dashboard</h2>
+        <p class="dashboard-subtitle">Manage users, admins, and academic content efficiently.</p>
+        <div class="button-container">
+            <button class="btn-add-admin" onclick="location.href='/admin_register_page'">
+                <i class="fas fa-user-shield"></i>
+                Add Admin
+            </button>
+            <button class="btn-delete-user" onclick="location.href='/delete_user_page'">
+                <i class="fas fa-user-minus"></i>
+                Delete User
+            </button>
+            <button class="btn-add-syllabus" onclick="location.href='/add_syllabus_page'">
+                <i class="fas fa-book"></i>
+                Add Syllabus
+            </button>
+        </div>
+    </div>
+
+    <div class="requests-container animate_animated animate_fadeInUp">
+        <div class="requests-count">
+            <i class="fas fa-clipboard-list"></i> Requests: {{ requests | length }}
+        </div>
+        <h2>Pending Registration Requests
+            <span class="notification-badge">{{ notification_count }}</span>
+        </h2>
+        
+        {% if requests|length > 0 %}
+        <table>
+            <tr>
+                <th>Admission No</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Semester</th>
+                <th>Department</th>
+                <th>ID Card</th>
+                <th>Action</th>
+            </tr>
+            {% for request in requests %}
+            <tr class="animate_animated animate_fadeIn" style="animation-delay: {{ loop.index * 0.1 }}s">
+                <td>{{ request.admission_no }}</td>
+                <td>{{ request.name }}</td>
+                <td>{{ request.email }}</td>
+                <td>{{ request.semester }}</td>
+                <td>{{ request.department }}</td>
+                <td class="id-card-container">
+                    {% if request.id_card_path %}
+                        {% if request.id_card_path.startswith('http') %}
+                            <!-- External URL -->
+                            <img src="{{ request.id_card_path }}" 
+                                 class="id-card-img" 
+                                 alt="ID Card"
+                                 onclick="openModal(this.src)">
+                        {% else %}
+                            <!-- Local file path - remove 'static/' prefix if needed -->
+                            <img src="{{ url_for('static', filename=request.id_card_path.replace('static/', '')) }}" 
+                                 class="id-card-img" 
+                                 alt="ID Card"
+                                 onclick="openModal(this.src)">
+                        {% endif %}
+                    {% else %}
+                        <div class="id-card-placeholder">
+                            No ID Card
+                        </div>
+                    {% endif %}
+                </td>
+                <td class="action-cell">
+                    <div class="action-links">
+                        <a href="/approve_request/{{ request._id }}" class="action-btn approve-btn">
+                            <i class="fas fa-check"></i> Approve
+                        </a>
+                        <a href="/reject_request/{{ request._id }}" class="action-btn reject-btn">
+                            <i class="fas fa-times"></i> Reject
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <div class="empty-state animate_animated animate_fadeIn">
+            <i class="fas fa-check-circle fa-3x" style="margin-bottom: 1rem; color: var(--primary-color);"></i>
+            <p>No pending requests at this time.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal for enlarged ID card image -->
+    <div id="idCardModal" class="modal">
+        <div class="modal-content">
+            <img id="modalImage" class="modal-img" src="" alt="Enlarged ID Card">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+    </div>
+
+    <script>
+        // Simple animation for table rows when they come into view
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to buttons
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('mouseover', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                button.addEventListener('mouseout', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+
+        // Modal functions for ID card images
+        function openModal(imgSrc) {
+            const modal = document.getElementById('idCardModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.style.display = "flex";
+            modalImg.src = imgSrc;
+        }
+
+        function closeModal() {
+            document.getElementById('idCardModal').style.display = "none";
+        }
+
+        // Close modal when clicking outside the image
+        window.onclick = function(event) {
+            const modal = document.getElementById('idCardModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

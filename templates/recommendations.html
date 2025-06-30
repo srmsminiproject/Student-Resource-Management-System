@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarSync</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+        input, button {
+            margin: 10px;
+            padding: 10px;
+            width: 80%;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>ScholarSync</h1>
+    <input type="text" id="userId" placeholder="Enter User ID">
+    <input type="text" id="query" placeholder="Search for resources">
+    <button onclick="searchResource()">Search</button>
+    <p id="message"></p>
+    <button onclick="getRecommendations()">Get Recommendations</button>
+    <ul id="recommendations"></ul>
+
+    <script>
+        async function searchResource() {
+            const userId = document.getElementById("userId").value;
+            const query = document.getElementById("query").value;
+            if (!userId || !query) {
+                alert("Please enter User ID and search query");
+                return;
+            }
+            
+            const response = await fetch("http://localhost:5000/search", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: userId, query })
+            });
+            
+            const data = await response.json();
+            document.getElementById("message").innerText = data.message;
+        }
+
+        async function getRecommendations() {
+            const userId = document.getElementById("userId").value;
+            if (!userId) {
+                alert("Please enter User ID");
+                return;
+            }
+            
+            const response = await fetch(`http://localhost:5000/recommend?user_id=${userId}`);
+            const data = await response.json();
+            const recommendationsList = document.getElementById("recommendations");
+            recommendationsList.innerHTML = "";
+            
+            data.recommendations.forEach(rec => {
+                const listItem = document.createElement("li");
+                listItem.innerHTML = `<strong>${rec.title}</strong>: ${rec.content}`;
+                recommendationsList.appendChild(listItem);
+            });
+        }
+    </script>
+</body>
+</html>

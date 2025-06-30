@@ -1,0 +1,632 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarSync - Notes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #4a6bdf; /* ScholarSync blue - from group_select */
+            --secondary-color: #FFFFFF; /* White */
+            --accent-color: #6b8dff; /* Light blue accent - from group_select */
+            --accent-hover: #09b6fa; /* Soft blue hover - from group_select */
+            --text-color: #333333; /* Dark gray */
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0984f8;
+            background-image: linear-gradient(to bottom, #d8eaff, #e8f4ff);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background decoration elements */
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .decoration-1 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(var(--accent-color), var(--primary-color));
+            top: 10%;
+            right: -150px;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .decoration-2 {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(var(--accent-hover), var(--primary-color));
+            bottom: 10%;
+            left: -100px;
+            animation: float 12s ease-in-out infinite reverse;
+        }
+
+        /* Float animation */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--secondary-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-out;
+            margin: 80px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            text-align: center;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .search-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            max-width: 600px;
+            padding: 15px;
+            border: 1px solid rgba(74, 107, 223, 0.2);
+            border-radius: 25px;
+            font-size: 1rem;
+            color: var(--text-color);
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(107, 141, 255, 0.3);
+            background-color: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+        }
+
+        .search-btn:active {
+            transform: translateY(1px);
+        }
+
+        #notesContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: var(--text-color);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+            transform-origin: center;
+            transition: all var(--transition-speed) ease;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .note-rank {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .note-subject {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 8px;
+        }
+
+        .note-title {
+            margin-bottom: 15px;
+            font-weight: normal;
+            font-size: 1.1rem;
+        }
+
+        .note-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .note-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            flex: 1;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+        }
+
+        .btn-vote {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            padding: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-vote:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-upvote:hover {
+            color: #28a745;
+        }
+
+        .btn-downvote:hover {
+            color: #dc3545;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            animation: fadeIn 1s ease-out;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all var(--transition-speed) ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+        }
+
+        .back-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            color: var(--text-color);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Loader */
+        .loader {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(107, 141, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media screen and (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .search-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .search-input {
+                width: 100%;
+                max-width: none;
+            }
+
+            .back-btn {
+                top: 10px;
+                left: 10px;
+                padding: 8px 16px;
+            }
+
+            .container {
+                margin: 60px 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background decorations -->
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+
+    <button class="back-btn animate__animated animate__fadeInLeft" onclick="window.history.back()">
+        <i class="fas fa-arrow-left"></i> Back
+    </button>
+
+    <div class="container">
+        <h1>ScholarSync Notes</h1>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search by Subject...">
+            <button class="search-btn" onclick="fetchNotes()">
+                <i class="fas fa-search"></i>
+                <span>Find Notes</span>
+            </button>
+        </div>
+        
+        <div id="notesContainer">
+            <div class="empty-state">
+                <i class="fas fa-book-open" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.6;"></i>
+                <h3>Search for notes by subject</h3>
+                <p>Enter a subject in the search box above to discover notes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Previous HTML and CSS remains the same until the script section -->
+<script>
+    // Track user votes in localStorage
+    const userVotes = JSON.parse(localStorage.getItem('userVotes')) || {};
+  
+    function fetchNotes() {
+      let subject = document.getElementById("searchInput").value;
+      const container = document.getElementById("notesContainer");
+      
+      // Show loading state
+      container.innerHTML = `
+        <div class="loader">
+          <div class="spinner"></div>
+          <p>Finding notes...</p>
+        </div>
+      `;
+      
+      fetch(`/get_notes?subject=${subject}`)
+        .then(response => response.json())
+        .then(data => {
+          container.innerHTML = "";
+          
+          if (data.length === 0) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.6;"></i>
+                <h3>No notes found</h3>
+                <p>Try searching for a different subject</p>
+              </div>
+            `;
+            return;
+          }
+          
+          data.forEach((note, index) => {
+            // Add delay to stagger animation
+            setTimeout(() => {
+              const noteCard = document.createElement('div');
+              noteCard.className = 'note-card';
+              noteCard.style.animationDelay = `${index * 0.1}s`;
+              
+              // Check if user has voted on this note
+              const userVote = userVotes[note._id];
+              const isUpvoted = userVote === 'up';
+              const isDownvoted = userVote === 'down';
+              
+              noteCard.innerHTML = `
+                <div class="note-rank">${note.rank}</div>
+                <h3 class="note-subject">${note.subject}</h3>
+                <div class="note-title"><strong>Title:</strong> ${note.file_data.filename}</div>
+                <div class="note-stats">
+                  <span><i class="fas fa-thumbs-up"></i> ${note.upvotes}</span>
+                  <span><i class="fas fa-thumbs-down"></i> ${note.downvotes}</span>
+                </div>
+                <div class="note-actions">
+                  <a href="/view_note/${note._id}" class="btn btn-view">
+                    <i class="fas fa-eye"></i> View Note
+                  </a>
+                  <button class="btn btn-vote btn-upvote ${isUpvoted ? 'active' : ''}" 
+                          onclick="vote('${note._id}', 'up')"
+                          ${isDownvoted ? 'disabled' : ''}>
+                    <i class="fas fa-thumbs-up"></i>
+                  </button>
+                  <button class="btn btn-vote btn-downvote ${isDownvoted ? 'active' : ''}" 
+                          onclick="vote('${note._id}', 'down')"
+                          ${isUpvoted ? 'disabled' : ''}>
+                    <i class="fas fa-thumbs-down"></i>
+                  </button>
+                </div>
+              `;
+              
+              container.appendChild(noteCard);
+            }, index * 100);
+          });
+        })
+        .catch(error => {
+          container.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-exclamation-circle" style="font-size: 3rem; margin-bottom: 15px; color: #ff5757;"></i>
+              <h3>Something went wrong</h3>
+              <p>Unable to fetch notes. Please try again later.</p>
+            </div>
+          `;
+          console.error('Error fetching notes:', error);
+        });
+    }
+  
+    function vote(noteId, type) {
+      // Check if user is trying to remove their vote
+      const currentVote = userVotes[noteId];
+      const isRemovingVote = currentVote === type;
+      
+      if (isRemovingVote) {
+        // Remove the vote
+        delete userVotes[noteId];
+        showToast(`Vote removed`, 'info');
+      } else {
+        // Add/change the vote
+        userVotes[noteId] = type;
+        const action = currentVote ? 'changed' : 'added';
+        showToast(`${type === 'up' ? 'Liked' : 'Disliked'} note`, type);
+      }
+      
+      // Save to localStorage
+      localStorage.setItem('userVotes', JSON.stringify(userVotes));
+      
+      // Send vote to server
+      fetch(`/vote_note/${noteId}?type=${type}&remove=${isRemovingVote}`, {
+        method: "POST"
+      })
+        .then(response => response.json())
+        .then(data => {
+          // Refresh notes to show updated votes
+          fetchNotes();
+        })
+        .catch(error => {
+          console.error('Error voting:', error);
+          showToast('Failed to register vote', 'error');
+        });
+    }
+    
+    function showToast(message, type) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      
+      let icon = '';
+      let color = '';
+      
+      switch(type) {
+        case 'up':
+          icon = '<i class="fas fa-thumbs-up"></i>';
+          color = '#28a745';
+          break;
+        case 'down':
+          icon = '<i class="fas fa-thumbs-down"></i>';
+          color = '#dc3545';
+          break;
+        case 'error':
+          icon = '<i class="fas fa-exclamation-circle"></i>';
+          color = '#ff5757';
+          break;
+        case 'info':
+        default:
+          icon = '<i class="fas fa-info-circle"></i>';
+          color = '#17a2b8';
+      }
+      
+      toast.innerHTML = `${icon} ${message}`;
+      toast.style.color = color;
+      document.body.appendChild(toast);
+      
+      // Remove toast after 3 seconds
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  
+    // Add animation to search input on focus
+    document.getElementById('searchInput').addEventListener('focus', function() {
+      this.classList.add('active');
+    });
+  
+    // Add enter key listener for search
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        fetchNotes();
+      }
+    });
+    
+    // Add some CSS for active vote buttons
+    const style = document.createElement('style');
+    style.textContent = `
+      .btn-upvote.active {
+        color: #28a745;
+        background-color: rgba(40, 167, 69, 0.1);
+        border: 1px solid rgba(40, 167, 69, 0.3);
+      }
+      
+      .btn-downvote.active {
+        color: #dc3545;
+        background-color: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+      }
+      
+      .btn-vote:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      
+      .btn-vote:disabled:hover {
+        transform: none;
+        background-color: var(--secondary-color);
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>

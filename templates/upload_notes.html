@@ -1,0 +1,819 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Notes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2E3192;
+            --primary-light: #4a40c2;
+            --secondary: #87CEEB;
+            --accent: #ADD8E6;
+            --light: #f8f9fa;
+            --dark: #333333;
+            --success: #28a745;
+            --danger: #dc3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(to bottom, white, #add8e6);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.8s forwards;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header:after {
+            content: "";
+            position: absolute;
+            height: 3px;
+            width: 50%;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            border-radius: 5px;
+            animation: expandLine 1.5s ease forwards;
+        }
+        
+        @keyframes expandLine {
+            to { transform: translateX(-50%) scaleX(1); }
+        }
+        
+        h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            animation: fadeInDown 1s forwards;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 30px;
+            animation: fadeIn 1.2s forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .animate-form-group {
+            animation: floatIn 0.6s forwards;
+        }
+        
+        @keyframes floatIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        .input-container {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            pointer-events: none;
+        }
+        
+        input, select, textarea, button {
+            width: 100%;
+            padding: 15px 15px 15px 40px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--dark);
+            background: rgba(255, 255, 255, 0.9);
+            outline: none;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(173, 216, 230, 0.3);
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        input:hover, select:hover, textarea:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .select-wrapper {
+            position: relative;
+        }
+        
+        .select-wrapper:after {
+            content: '\f0d7';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            pointer-events: none;
+        }
+        
+        select {
+            appearance: none;
+            padding-right: 30px;
+        }
+        
+        .file-input-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .file-input-ui {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--primary-light);
+            border-radius: 10px;
+            padding: 30px 20px;
+            cursor: pointer;
+            text-align: center;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .file-input-ui:hover {
+            background-color: rgba(173, 216, 230, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .file-input-ui i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .file-input-ui p {
+            margin: 0;
+            color: #666;
+        }
+        
+        .file-input-ui.drag-over {
+            background-color: rgba(173, 216, 230, 0.2);
+            border-color: var(--secondary);
+        }
+        
+        #file {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .file-name {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-top: 5px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+            color: var(--primary);
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            margin-top: 15px;
+            border-radius: 30px;
+            font-size: 16px;
+        }
+        
+        button::before {
+            content: "";
+            position: absolute;
+            left: -100%;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+            z-index: -1;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+            color: white;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        
+        
+        .message.success {
+            background-color: var(--success);
+        }
+        
+        .message.error {
+            background-color: var(--danger);
+        }
+        
+        .message.show {
+            transform: translateX(0);
+            animation: bounceIn 0.5s;
+        }
+
+        .navigation-buttons {
+            position: absolute;
+            top: 100px;
+            left: 50px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .back-btn, .chat-btn {
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            border: none;
+            color: var(--primary-color);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform var(--transition-speed);
+            text-decoration: none;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.5) translateX(150%); }
+            50% { transform: scale(1.1) translateX(0); }
+            100% { transform: scale(1) translateX(0); }
+        }
+        
+        .message i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* Loading animation */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            .file-input-ui {
+                padding: 20px 15px;
+            }
+        }
+        
+        /* For small mobile devices */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+            
+            input, select, textarea, button {
+                padding: 12px 15px 12px 35px;
+                font-size: 0.9rem;
+            }
+            
+            .file-input-ui i {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+    
+    <div class="navigation-buttons">
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+    <div class="container">
+        <div class="header">
+            <h2>Upload a New Note</h2>
+            <p class="subtitle">Share your knowledge with fellow students</p>
+        </div>
+        
+        <form id="uploadNoteForm" enctype="multipart/form-data">
+            <div class="form-group" style="animation-delay: 0.1s;">
+                <label for="department">Department:</label>
+                <div class="input-container select-wrapper">
+                    <i class="fas fa-building input-icon"></i>
+                    <select id="department" name="department" required>
+                        <option value="" disabled selected>Select Department</option>
+                        <option value="CSE">Computer Science & Engineering (CSE)</option>
+                        <option value="ECE">Electronics & Communication Engineering (ECE)</option>
+                        <option value="EEE">Electrical & Electronics Engineering (EEE)</option>
+                        <option value="IT">Information Technology (IT)</option>
+                        <option value="ME">Mechanical Engineering (ME)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group" style="animation-delay: 0.2s;">
+                <label for="semester">Semester:</label>
+                <div class="input-container select-wrapper">
+                    <i class="fas fa-calendar-alt input-icon"></i>
+                    <select id="semester" name="semester" required disabled>
+                        <option value="" disabled selected>Select Semester</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group" style="animation-delay: 0.3s;">
+                <label for="subject">Subject:</label>
+                <div class="input-container">
+                    <i class="fas fa-book input-icon"></i>
+                    <input type="text" id="subject" name="subject" required disabled placeholder="Enter subject name">
+                </div>
+            </div>
+            
+            <div class="form-group" style="animation-delay: 0.4s;">
+                <label for="file">Upload File (PDF, PPT, PPTX):</label>
+                <div class="file-input-container">
+                    <div class="file-input-ui" id="fileDropArea">
+                        <div>
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop your file here or click to browse</p>
+                            <p class="file-name" id="fileName"></p>
+                        </div>
+                        <input type="file" id="file" name="file" accept=".pdf, .ppt, .pptx" required disabled>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group" style="animation-delay: 0.5s;">
+                <button type="submit" disabled class="animate__animated animate__pulse animate__infinite animate__slow">
+                    <span class="spinner" id="loadingSpinner"></span>
+                    <i class="fas fa-upload"></i> Upload Note
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="message success" id="successMessage">
+        <i class="fas fa-check-circle"></i>
+        <span>Note uploaded successfully!</span>
+    </div>
+    
+    <div class="message error" id="errorMessage">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorText">Error uploading note.</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate form groups
+            const formGroups = document.querySelectorAll('.form-group');
+            formGroups.forEach((group, index) => {
+                setTimeout(() => {
+                    group.classList.add('animate-form-group');
+                }, 300 + (index * 200)); // Staggered timing like in the second example
+            });
+            
+            // References to form elements
+            const departmentSelect = document.getElementById('department');
+            const semesterSelect = document.getElementById('semester');
+            const subjectInput = document.getElementById('subject');
+            const fileInput = document.getElementById('file');
+            const fileDropArea = document.getElementById('fileDropArea');
+            const fileName = document.getElementById('fileName');
+            const submitButton = document.querySelector('button[type="submit"]');
+            const form = document.getElementById('uploadNoteForm');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const successMessage = document.getElementById('successMessage');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Add hover effects to inputs and selects
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('mouseenter', function() {
+                    if (!this.matches(':focus') && !this.disabled) {
+                        this.style.transform = 'translateY(-2px)';
+                        this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+                    }
+                });
+                
+                input.addEventListener('mouseleave', function() {
+                    if (!this.matches(':focus')) {
+                        this.style.transform = 'translateY(0)';
+                        this.style.boxShadow = 'inset 0 2px 10px rgba(0, 0, 0, 0.1)';
+                    }
+                });
+            });
+            
+            // Department selection enables semester
+            departmentSelect.addEventListener('change', function() {
+                if (this.value) {
+                    semesterSelect.disabled = false;
+                    semesterSelect.focus();
+                    semesterSelect.classList.add('animate__animated', 'animate__fadeIn');
+                    setTimeout(() => {
+                        semesterSelect.classList.remove('animate__animated', 'animate__fadeIn');
+                    }, 1000);
+                } else {
+                    semesterSelect.disabled = true;
+                    subjectInput.disabled = true;
+                    fileInput.disabled = true;
+                    submitButton.disabled = true;
+                }
+            });
+            
+            // Semester selection enables subject
+            semesterSelect.addEventListener('change', function() {
+                if (this.value) {
+                    subjectInput.disabled = false;
+                    subjectInput.focus();
+                    subjectInput.classList.add('animate__animated', 'animate__fadeIn');
+                    setTimeout(() => {
+                        subjectInput.classList.remove('animate__animated', 'animate__fadeIn');
+                    }, 1000);
+                } else {
+                    subjectInput.disabled = true;
+                    fileInput.disabled = true;
+                    submitButton.disabled = true;
+                }
+            });
+            
+            // Subject input enables file upload
+            subjectInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    fileInput.disabled = false;
+                    fileDropArea.classList.add('animate__animated', 'animate__fadeIn');
+                    setTimeout(() => {
+                        fileDropArea.classList.remove('animate__animated', 'animate__fadeIn');
+                    }, 1000);
+                } else {
+                    fileInput.disabled = true;
+                    submitButton.disabled = true;
+                }
+            });
+            
+            // File selection enables submit button
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    submitButton.disabled = false;
+                    fileName.textContent = this.files[0].name;
+                    fileName.style.display = 'block';
+                    fileName.classList.add('animate__animated', 'animate__fadeIn');
+                    
+                    // Remove infinite pulse and add bounce animation
+                    submitButton.classList.remove('animate__pulse', 'animate__infinite', 'animate__slow');
+                    submitButton.classList.add('animate__bounceIn');
+                    setTimeout(() => {
+                        submitButton.classList.remove('animate__bounceIn');
+                        submitButton.classList.add('animate__pulse', 'animate__infinite', 'animate__slow');
+                    }, 1000);
+                } else {
+                    submitButton.disabled = true;
+                    fileName.style.display = 'none';
+                }
+            });
+            
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                fileDropArea.classList.add('drag-over');
+                fileDropArea.classList.add('animate__animated', 'animate__pulse');
+            }
+            
+            function unhighlight() {
+                fileDropArea.classList.remove('drag-over');
+                fileDropArea.classList.remove('animate__animated', 'animate__pulse');
+            }
+            
+            fileDropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                if (fileInput.disabled) return;
+                
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    fileName.textContent = files[0].name;
+                    fileName.style.display = 'block';
+                    fileName.classList.add('animate__animated', 'animate__fadeIn');
+                    
+                    // Enable the submit button
+                    if (departmentSelect.value && semesterSelect.value && subjectInput.value.trim()) {
+                        submitButton.disabled = false;
+                        submitButton.classList.remove('animate__pulse', 'animate__infinite', 'animate__slow');
+                        submitButton.classList.add('animate__bounceIn');
+                        setTimeout(() => {
+                            submitButton.classList.remove('animate__bounceIn');
+                            submitButton.classList.add('animate__pulse', 'animate__infinite', 'animate__slow');
+                        }, 1000);
+                    }
+                    
+                    // Trigger change event
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            }
+            
+            // Form submission
+            form.addEventListener('submit', async function(event) {
+                event.preventDefault();
+                
+                // Show loading state
+                submitButton.disabled = true;
+                submitButton.classList.remove('animate__pulse', 'animate__infinite', 'animate__slow');
+                loadingSpinner.style.display = 'inline-block';
+                
+                // Animate form submission
+                form.classList.add('animate__animated', 'animate__fadeOutUp');
+                
+                // Create FormData object
+                const formData = new FormData();
+                formData.append('department', departmentSelect.value);
+                formData.append('semester', semesterSelect.value);
+                formData.append('subject', subjectInput.value);
+                formData.append('file', fileInput.files[0]);
+                
+                setTimeout(async () => {
+                    try {
+                        const response = await fetch('/upload_note', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            showMessage(successMessage);
+                            form.reset();
+                            
+                            // Reset form state
+                            fileName.style.display = 'none';
+                            semesterSelect.disabled = true;
+                            subjectInput.disabled = true;
+                            fileInput.disabled = true;
+                            submitButton.disabled = true;
+                        } else {
+                            errorText.textContent = data.message || 'Error uploading note';
+                            showMessage(errorMessage);
+                        }
+                    } catch (error) {
+                        errorText.textContent = 'Network error occurred';
+                        showMessage(errorMessage);
+                        console.error('Error:', error);
+                    } finally {
+                        // Hide loading state
+                        loadingSpinner.style.display = 'none';
+                        
+                        // Bring back form with animation
+                        form.classList.remove('animate__fadeOutUp');
+                        form.classList.add('animate__fadeInDown');
+                        
+                        setTimeout(() => {
+                            form.classList.remove('animate__animated', 'animate__fadeInDown');
+                            // Reset button animation
+                            submitButton.classList.add('animate__pulse', 'animate__infinite', 'animate__slow');
+                        }, 1000);
+                    }
+                }, 800);
+            });
+            
+            function showMessage(messageElement) {
+                messageElement.classList.add('show');
+                setTimeout(() => {
+                    messageElement.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Subject suggestions based on department and semester
+            // This could be expanded with a real API call to get subjects
+            // For now, it's just a basic illustration
+            const subjectSuggestions = {
+                'CSE': {
+                    '1': ['Introduction to Programming', 'Computer Fundamentals'],
+                    '2': ['Data Structures', 'Object Oriented Programming'],
+                    '3': ['Database Management Systems', 'Operating Systems'],
+                    '4': ['Computer Networks', 'Design and Analysis of Algorithms'],
+                    '5': ['Software Engineering', 'Computer Architecture'],
+                    '6': ['Web Technologies', 'Machine Learning'],
+                    '7': ['Computer Security', 'Cloud Computing'],
+                    '8': ['Big Data Analytics', 'Internet of Things']
+                },
+                'ECE': {
+                    // Add subject suggestions for ECE
+                },
+                'EEE': {
+                    // Add subject suggestions for EEE
+                },
+                'IT': {
+                    // Add subject suggestions for IT
+                },
+                'ME': {
+                    // Add subject suggestions for ME
+                }
+            };
+            
+            // You could implement an autocomplete feature based on the selected department and semester
+            // This is a simple implementation that you can expand on
+            subjectInput.addEventListener('focus', function() {
+                const dept = departmentSelect.value;
+                const sem = semesterSelect.value;
+                
+                if (dept && sem && subjectSuggestions[dept] && subjectSuggestions[dept][sem]) {
+                    // You could create a dropdown with suggestions here
+                    console.log('Subject suggestions:', subjectSuggestions[dept][sem]);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

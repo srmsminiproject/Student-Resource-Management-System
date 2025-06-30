@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarSync - Question Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        /* Base styles */
+        :root {
+            --primary-color: #4a6bdf; /* ScholarSync blue - from q_and_a */
+            --secondary-color: #FFFFFF; /* White */
+            --accent-color: #6b8dff; /* Light blue accent - from q_and_a */
+            --accent-hover: #09b6fa; /* Soft blue hover - from q_and_a */
+            --text-color: #333333; /* Dark Gray */
+            --transition-speed: 0.3s;
+            --disabled-color: #cccccc; /* Light Gray for disabled buttons */
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            background-image: linear-gradient(to bottom, #d8eaff, #e8f4ff);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+    
+        /* Header and Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            position: relative;
+            top: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: var(--text-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+    
+        .logo {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    
+        .logo h1 {
+            font-size: 28px;
+            position: relative;
+            transition: all var(--transition-speed);
+            color: var(--primary-color);
+        }
+    
+        .logo h1 span {
+            color: #333;
+        }
+    
+        #tag {
+            font-size: 14px;
+            margin-top: 5px;
+            opacity: 0.8;
+            transform: translateY(0);
+            transition: transform var(--transition-speed), opacity var(--transition-speed);
+            color: #333;
+        }
+    
+        .logo:hover #tag {
+            transform: translateY(2px);
+            opacity: 1;
+        }
+    
+        /* Menu Toggle Styling */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            cursor: pointer;
+            z-index: 100;
+        }
+    
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+    
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg);
+        }
+    
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+    
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg);
+        }
+    
+        nav {
+            margin-left: auto;
+        }
+    
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+    
+        nav ul li {
+            display: inline;
+            position: relative;
+        }
+    
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 16px;
+            font-weight: 500;
+            transition: all var(--transition-speed);
+            position: relative;
+            padding: 5px 0;
+        }
+    
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: all var(--transition-speed);
+        }
+    
+        nav ul li a:hover {
+            color: var(--primary-color);
+        }
+    
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+    
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px 20px 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+    
+        .question-details, .answers-container, .add-answer {
+            background-color: var(--secondary-color); /* White */
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            text-align: left;
+            border-left: 5px solid var(--accent-color);
+        }
+    
+        .question-details h2, .answers-container h3, .add-answer h3 {
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+            color: var(--primary-color);
+        }
+    
+        .question-details h2::after, .answers-container h3::after, .add-answer h3::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--accent-hover));
+            border-radius: 3px;
+        }
+    
+        .question-details p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+    
+        .answer-card {
+            background-color: rgba(0, 0, 0, 0.03);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--accent-color);
+            transition: transform var(--transition-speed);
+        }
+    
+        .answer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+    
+        .answer-card p {
+            margin-bottom: 10px;
+        }
+    
+        .vote-buttons {
+            display: flex;
+            gap: 10px;
+        }
+    
+        .vote-buttons button {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: var(--text-color);
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    
+        .vote-buttons button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+            z-index: -1;
+        }
+    
+        .vote-buttons button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-color) 100%);
+            color: var(--secondary-color);
+        }
+    
+        .vote-buttons button:hover::before {
+            left: 100%;
+        }
+    
+        /* Voted button styles */
+        .vote-buttons button.voted {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            cursor: default;
+        }
+    
+        .vote-buttons button.voted:hover {
+            transform: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    
+        /* Disabled button styles */
+        .vote-buttons button.disabled {
+            background: var(--disabled-color);
+            color: #666666;
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+    
+        .vote-buttons button.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            background: var(--disabled-color);
+            color: #666666;
+        }
+    
+        #answer-input {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-color);
+            font-size: 16px;
+            resize: vertical;
+            transition: all var(--transition-speed);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+    
+        #answer-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(107, 141, 255, 0.3);
+            transform: scale(1.01);
+        }
+    
+        #submit-answer {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: var(--text-color);
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    
+        #submit-answer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+            z-index: -1;
+        }
+    
+        #submit-answer:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-color) 100%);
+            color: var(--secondary-color);
+        }
+    
+        #submit-answer:hover::before {
+            left: 100%;
+        }
+    
+        #submit-answer:active {
+            transform: translateY(1px);
+        }
+    
+        /* Vote status message */
+        .vote-status {
+            font-size: 14px;
+            margin-top: 5px;
+            font-style: italic;
+            color: var(--primary-color);
+        }
+    
+        /* Animation classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+    
+        .slide-up {
+            animation: slideUp 0.5s ease-in-out;
+        }
+    
+        .scale-in {
+            animation: scaleIn 0.5s ease-in-out;
+        }
+    
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+    
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+    
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            nav ul {
+                gap: 20px;
+            }
+            
+            nav ul li a {
+                font-size: 16px;
+            }
+        }
+    
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 5%;
+                flex-wrap: wrap;
+            }
+            
+            .menu-toggle {
+                display: flex;
+                margin-left: auto;
+            }
+            
+            nav {
+                flex-basis: 100%;
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.5s ease;
+                margin-top: 10px;
+            }
+            
+            nav.active {
+                max-height: 300px;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                gap: 15px;
+                padding: 10px 0;
+            }
+            
+            .question-details, .answers-container, .add-answer {
+                padding: 20px;
+            }
+        }
+    
+        @media (max-width: 576px) {
+            header {
+                padding: 15px;
+            }
+            
+            .menu-toggle {
+                display: flex;
+                position: absolute;
+                top: 20px;
+                right: 20px;
+            }
+            
+            nav {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(10px);
+                padding: 80px 20px 0;
+                transition: right 0.3s ease;
+                z-index: 90;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            }
+            
+            nav.active {
+                right: 0;
+            }
+            
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            
+            nav ul li {
+                margin: 0;
+            }
+            
+            nav ul li a {
+                font-size: 18px;
+                display: block;
+                padding: 10px;
+            }
+            
+            .question-details, .answers-container, .add-answer {
+                padding: 15px;
+            }
+            
+            .vote-buttons {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        .login-to-answer-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
+            color: var(--text-color);
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            display: inline-block;
+        }
+    
+        .login-to-answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--accent-hover) 0%, var(--accent-color) 100%);
+            color: var(--secondary-color);
+        }
+    </style>
+    
+</head>
+<body>
+    <header>
+        <div class="logo animate__animated animate__fadeInLeft">
+            <h1><i>ScholarSync</i></h1>
+            <p id="tag">Connect and Learn</p>
+        </div>
+        <div class="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <nav>
+            <ul class="animate__animated animate__fadeInRight">
+                <li><a href="{{ '/home' if session.get('user_id') else '/guest_home' }}">Home</a></li>
+                <li><a href="{{ '/notes' if session.get('user_id') else '/notes' }}">Notes</a></li>
+                <li><a href="{{ '/q_and_a' if session.get('user_id') else '/q_a_guest' }}">Q&A</a></li>
+                <li><a href="{{ '/group' if session.get('user_id') else '/login_page' }}">Study Group</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="question-details scale-in">
+            <h2 id="question-title">Loading question...</h2>
+            <p id="question-description">Please wait while we fetch the question details...</p>
+        </div>
+
+        <div class="answers-container slide-up">
+            <h3>Answers</h3>
+            <div id="answers-list">
+                <!-- Answers will be loaded here -->
+                <p>Loading answers...</p>
+            </div>
+        </div>
+
+        <div class="add-answer fade-in">
+            <h3>Add Your Answer</h3>
+            <textarea id="answer-input" placeholder="Write your answer here..."></textarea>
+            
+            {% if session.get('user_id') %}
+                <button id="submit-answer">Submit Answer</button>
+            {% else %}
+                <a href="/login_page" class="login-to-answer-btn">
+                    Login to Submit Answer
+                </a>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Toast notification container -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.querySelector('nav').classList.toggle('active');
+        });
+
+        // Add focus animation to textarea
+        const textarea = document.querySelector('#answer-input');
+        textarea.addEventListener('focus', function() {
+            this.style.transform = 'scale(1.01)';
+        });
+        
+        textarea.addEventListener('blur', function() {
+            this.style.transform = 'scale(1)';
+        });
+
+        // Toast notification function
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const questionId = window.location.pathname.split("/").pop();
+            const questionTitle = document.getElementById("question-title");
+            const questionDescription = document.getElementById("question-description");
+            const answersList = document.getElementById("answers-list");
+            const answerInput = document.getElementById("answer-input");
+            const submitAnswerButton = document.getElementById("submit-answer");
+            
+            // Store user's vote history in localStorage
+            const getVoteHistory = () => {
+                const voteHistory = localStorage.getItem('userVotes');
+                return voteHistory ? JSON.parse(voteHistory) : {};
+            };
+            
+            const saveVoteHistory = (history) => {
+                localStorage.setItem('userVotes', JSON.stringify(history));
+            };
+
+            // Fetch question details and answers
+            fetch(`/question/{{ question_id }}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Failed to fetch question details");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Display question details with animation
+                    setTimeout(() => {
+                        questionTitle.textContent = data.title;
+                        questionTitle.classList.add('fade-in');
+                    }, 300);
+                    
+                    setTimeout(() => {
+                        questionDescription.textContent = data.description;
+                        questionDescription.classList.add('fade-in');
+                    }, 600);
+
+                    // Display answers with staggered animation
+                    answersList.innerHTML = ''; // Clear loading message
+                    
+                    // Get user's vote history
+                    const voteHistory = getVoteHistory();
+                    
+                    if (data.answers && data.answers.length > 0) {
+                        data.answers.forEach((answer, index) => {
+                            setTimeout(() => {
+                                const answerId = answer._id.$oid || answer._id.toString();
+                                const userVote = voteHistory[answerId];
+                                
+                                const answerCard = document.createElement("div");
+                                answerCard.classList.add("answer-card", "fade-in");
+                                
+                                // Determine button states based on user's past votes
+                                let upvoteClass = "";
+                                let downvoteClass = "";
+                                let voteStatusMsg = "";
+                                
+                                if (userVote) {
+                                    if (userVote === "upvote") {
+                                        upvoteClass = "voted";
+                                        downvoteClass = "disabled";
+                                        voteStatusMsg = "<div class='vote-status'>You liked this answer</div>";
+                                    } else if (userVote === "downvote") {
+                                        upvoteClass = "disabled";
+                                        downvoteClass = "voted";
+                                        voteStatusMsg = "<div class='vote-status'>You disliked this answer</div>";
+                                    }
+                                }
+                                
+                                answerCard.innerHTML = `
+                                    <p>${answer.answer_text}</p>
+                                    <div class="vote-buttons">
+                                        <button onclick="voteAnswer('${answerId}', 'upvote')" class="${upvoteClass}">
+                                            👍 ${answer.upvotes}
+                                        </button>
+                                        <button onclick="voteAnswer('${answerId}', 'downvote')" class="${downvoteClass}">
+                                            👎 ${answer.downvotes}
+                                        </button>
+                                    </div>
+                                    ${voteStatusMsg}
+                                `;
+                                answersList.appendChild(answerCard);
+                            }, 300 + (index * 200)); // Staggered animation delay
+                        });
+                    } else {
+                        setTimeout(() => {
+                            const noAnswersMsg = document.createElement("p");
+                            noAnswersMsg.textContent = "No answers yet. Be the first to answer!";
+                            noAnswersMsg.classList.add("fade-in");
+                            answersList.appendChild(noAnswersMsg);
+                        }, 300);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching question details:", error);
+                    questionTitle.textContent = "Error";
+                    questionDescription.textContent = "Failed to load question details. Please try again later.";
+                    
+                    answersList.innerHTML = `
+                        <p class="fade-in">Could not load answers. Please refresh the page or try again later.</p>
+                    `;
+                });
+
+            // Submit answer
+            if (submitAnswerButton) {
+                submitAnswerButton.addEventListener("click", function() {
+                    const answerText = answerInput.value.trim();
+                    if (answerText === "") {
+                        showToast("Answer cannot be empty!");
+                        return;
+                    }
+                    
+                    // Animation for button click
+                    this.textContent = "Submitting...";
+                    this.disabled = true;
+
+                    fetch(`/question/{{ question_id }}/add_answer`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ answer: answerText })
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error("Failed to submit answer");
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Success animation before reload
+                            submitAnswerButton.textContent = "Success!";
+                            submitAnswerButton.style.backgroundColor = "#4CAF50";
+                            
+                            setTimeout(() => {
+                                location.reload(); // Refresh to show the new answer
+                            }, 1000);
+                        } else {
+                            showToast("Error submitting answer. Please try again.");
+                            submitAnswerButton.textContent = "Submit Answer";
+                            submitAnswerButton.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error submitting answer:", error);
+                        showToast("Failed to submit answer. Please try again.");
+                        submitAnswerButton.textContent = "Submit Answer";
+                        submitAnswerButton.disabled = false;
+                    });
+                });
+            }
+        });
+
+        // Vote for an answer
+        function voteAnswer(answerId, voteType) {
+            // Get the button that was clicked
+            const button = event.target;
+            
+            // If button is already voted or disabled, don't proceed
+            if (button.classList.contains('voted') || button.classList.contains('disabled')) {
+                showToast("You've already voted on this answer!");
+                return;
+            }
+            
+            // Get vote history from localStorage
+            const voteHistory = JSON.parse(localStorage.getItem('userVotes') || '{}');
+            
+            // Check if user has already voted on this answer
+            if (voteHistory[answerId]) {
+                showToast("You've already voted on this answer!");
+                return;
+            }
+            
+            const originalText = button.textContent;
+            button.textContent = "Voting...";
+            
+            fetch(`/answer/${answerId}/vote`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ voteType: voteType })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to vote");
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Record this vote in localStorage
+                    voteHistory[answerId] = voteType;
+                    localStorage.setItem('userVotes', JSON.stringify(voteHistory));
+                    
+                    // Update UI to show voted state
+                    button.classList.add('voted');
+                    
+                    // Get the sibling button (the other vote option)
+                    const siblingButton = button.nextElementSibling || button.previousElementSibling;
+                    siblingButton.classList.add('disabled');
+                    
+                    // Add status message
+                    const voteButtons = button.parentElement;
+                    const statusMsg = document.createElement('div');
+                    statusMsg.classList.add('vote-status');
+                    statusMsg.textContent = voteType === 'upvote' ? 'You liked this answer' : 'You disliked this answer';
+                    
+                    // Check if status message already exists
+                    const existingStatus = voteButtons.nextElementSibling;
+                    if (existingStatus && existingStatus.classList.contains('vote-status')) {
+                        existingStatus.textContent = statusMsg.textContent;
+                    } else {
+                        voteButtons.parentElement.insertBefore(statusMsg, voteButtons.nextSibling);
+                    }
+                    
+                    // Update vote count in the button
+                    const newCount = parseInt(data.count || 1);
+                    button.textContent = voteType === 'upvote' ? `👍 ${newCount}` : `👎 ${newCount}`;
+                    
+                    // Show success message
+                    showToast("Your vote has been recorded!");
+                    
+                } else {
+                    showToast("Error voting. Please try again!");
+                    button.textContent = originalText;
+                }
+            })
+            .catch(error => {
+                console.error("Error voting:", error);
+                showToast("Failed to vote. Please try again.");
+                button.textContent = originalText;
+            });
+        }
+        
+        // Show toast notification function
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Add scroll reveal animations
+        window.addEventListener('scroll', function() {
+            const elements = document.querySelectorAll('.question-details, .answers-container, .add-answer');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    if (!element.classList.contains('revealed')) {
+                        element.classList.add('revealed');
+                        element.style.opacity = '0';
+                        setTimeout(() => {
+                            element.style.transition = 'opacity 0.5s ease-in-out, transform 0.5s ease-in-out';
+                            element.style.opacity = '1';
+                            element.style.transform = 'translateY(0)';
+                        }, 100);
+                    }
+                }
+            });
+        });
+        
+        // Trigger initial scroll check
+        window.dispatchEvent(new Event('scroll'));
+    </script>
+</body>
+</html>

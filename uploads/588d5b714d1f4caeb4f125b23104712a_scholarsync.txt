@@ -1,0 +1,50 @@
+Hello everyone, today we are glad to demonstrate  ScholarSync, the integrated student resource management system designed to streamline  academic collaboration, resource management, and knowledge sharing among students, and educators of a particular campus. ScholarSync aims to bridge the gap between academic resources and users by providing a centralized platform for organizing research materials, collaborating on projects and assignments, and discovering scholarly content efficiently. So lets dive in.
+
+1. User Authentication & Role-Based Access
+
+Our system starts up with an intitial admin setup if no admin is present in the database. Since wehave got an admin in our database currently, we have landed in the guest home page. The guest users ie, the users who are not collegiates of the campus have restricted access to our web page. They are given the provision for accessing study materials, and hunt answers for their questions. The landing page also have a recommendation system that gives details on the latest updates for thr guest users. Lets move to the login page.
+
+
+A new user can register using their college credentials and college id card. For authentication purposes, the request is sent to admins and every admins receive a notification on the same.
+
+ Admins have a dedicated login page. They are responsible for authenticationg users, deleting existing users, adding other admins and managing syllabus. This is the admin dashboard. The pending registration requests appears heare. The admin can either approve or reject the requests verifying the details and id card. Theadd admin option is userd to register a new admin. The deleteuser option displays every users in the database along with thwir roles. The admin can either search the admission no. or select the user from the list and delete. The add syllabus button allows the admin to add syllabus.
+
+there is a provision to change the password if you forgot it.This is done based on an OTP verification send via mail.The initial paswd is the admn no. of the user.
+ 
+Regular users can log in to access notes, participate in discussions, and engage in study groups.They have no restriction on content accessibility.
+
+
+
+2.  Notes Management System
+
+
+Lets move to the services provided by the web page.A core feature of ScholarSync is its Notes Management System, allowing users to upload, organize, and access study materials.
+
+Uploading Notes: Users can upload notes in various formats. These notes are categorized by subjects, making it easier for students to find relevant materials. Once uploaded , these notes are entered into the db along with a rank score. The ranking is based oon a hybrid ranking mechanism. It includes---
+Wilson score calculation- used for taking an average score of upvotes and downvotes given for a particular note. The next in the line is tfidf vectorization for syllabus similarity. The extracted content is vectorized and the similarity with syllabus is calculated using cosine similarity. flesh reading easescore is used for checking the readability of the note. It is basedon the syllables. Finally, a small weightage ids given for for faculty owned notes. All these factors are joined together for calculating the final rank score. Everytime a new vote is added, the Wilson score is modified.
+
+Thenext feature is to access the study materials. The student can search the subject and the available notes will be displayed in the decreasing order of their rank score.(explain page)
+
+
+
+3. Q&A Forum
+
+ScholarSync fosters a collaborative learning environment with its built-in Q&A forum.Users can ask and answer questions related to various subjects.
+The search function allows students to find previously asked questions quickly. The home page displays the most recently made sarches by theuser. The questiosn are added along with a descriptive title and an optional tagging mechanism using which we can retrieve the ansers quickly. The previlage to post question is restricted to the logged in users. Theanserr pagediplays the different available ansers for the question. They are displayed in the order oftheir Wilson score calculated based on vte count. The users can add answers to the questions(validate)
+
+This feature encourages peer-to-peer learning, where students help each other by discussing academic topics.
+
+
+4. Study Group Portal
+
+ScholarSync provides an interactive Study Group Portal, helping students collaborate on academic concepts.The landing page has the option to search for and find the studygroups.They can send a request to the group owner.Owner s the onewho creates he group.It is only after the owner approves the request that the user becomes a member of the group.The study groups in which the logged user is a member/owner is also displayed in the landing page.
+you can create a group by providing grouop name and a group description.
+Once entering into a group if the user is an owner he can see the assignments he have posted and the submissions for the same are seen using the view submissions button.The owner can add new assignments providing an assignment title and a due date .The group owner also have option to view the join requests and approve/reject the same.The regular users can see only the assignmens posted for them and the group members.
+
+5.Messaging Platform
+	To enhance communication, ScholarSync includes a messaging feature that provides real time communication using  flask socket.io.The user can text messaes or send attachments which can be viewd and replyed by all other users.The messages send can be deleted if required. The messages send remains in the chatroom even afeter the user logged out and enterd again.
+
+
+6.Reccomendation system
+
+	ScholarSync includes a recommendation system to help students find the most relevant and high-quality. Logged-in users receive personalized recommendations based on their past searches and interactions. Even without an account, guests can access notes, but recommendations are based on general  metrics rather than personal preferences.

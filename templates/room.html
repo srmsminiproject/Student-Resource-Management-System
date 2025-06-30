@@ -1,0 +1,467 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ room.name }} - Chat App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar {
+            background-color: #4a86e8;
+        }
+        .navbar-brand {
+            color: white;
+            font-weight: bold;
+        }
+        .container-fluid {
+            flex: 1;
+            display: flex;
+            padding: 1rem;
+        }
+        .room-sidebar {
+            width: 250px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            margin-right: 1rem;
+            overflow-y: auto;
+        }
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .chat-input {
+            padding: 1rem;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            max-width: 75%;
+            word-break: break-word;
+        }
+        .message-mine {
+            background-color: #4a86e8;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .message-other {
+            background-color: #f1f1f1;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .message-status {
+            text-align: center;
+            font-style: italic;
+            color: #6c757d;
+            margin: 0.5rem 0;
+        }
+        .message-time {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            opacity: 0.8;
+        }
+        .message-user {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        .room-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+            color: #333;
+            display: block;
+        }
+        .room-item:hover {
+            background-color: #f8f9fa;
+        }
+        .room-item.active {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        .typing-indicator {
+            font-style: italic;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+            height: 1.2rem;
+        }
+        .attachment-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        .attachment-container {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .attachment-icon {
+            margin-right: 8px;
+            font-size: 20px;
+        }
+        .attachment-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .attachment-tools {
+            margin-left: 0.5rem;
+        }
+        .message-file {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        .media-controls {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+        }
+        .voice-message {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .voice-wave {
+            flex: 1;
+            height: 24px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%);
+            border-radius: 12px;
+        }
+        .voice-duration {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .input-tools {
+            display: flex;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        .voice-recorder {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+        .recording-indicator {
+            color: red;
+            margin-right: 8px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+        .recording-time {
+            flex: 1;
+            text-align: center;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">Chat App</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt me-1"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="room-sidebar">
+            <h5 class="mb-3">Chat Rooms</h5>
+            <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-primary mb-3 w-100">
+                <i class="fas fa-plus me-1"></i> New Room
+            </a>
+            {% for r in rooms %}
+                <a href="{{ url_for('room', room_id=r._id) }}" class="room-item {% if r._id|string == room._id|string %}active{% endif %}">
+                    <i class="fas fa-comments me-2"></i> {{ r.name }}
+                </a>
+            {% endfor %}
+        </div>
+        <div class="chat-messages" data-room-id="{{ room._id }}">
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="message {% if message.user_id == session.get('user_id') %}message-mine{% else %}message-other{% endif %}">
+                    {% if message.user_id != session.get('user_id') %}
+                        <div class="message-user">{{ message.username }}</div>
+                    {% endif %}
+                    <div>{{ message.content }}</div>
+
+
+
+
+
+
+
+                    {% if message.file %}
+                    <div class="file-attachment">
+                        {% if message.file.mimetype.startswith('image/') %}
+                        <a href="{{ url_for('uploaded_file', filename=message.file.filename) }}" target="_blank">
+                            <img src="{{ url_for('uploaded_file', filename=message.file.filename) }}" 
+                                 alt="{{ message.file.original_name }}" class="image-preview">
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('uploaded_file', filename=message.file.filename) }}" 
+                           target="_blank" class="file-link">
+                            <i class="fa fa-file"></i> {{ message.file.original_name }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="typing-indicator" style="display: none;">
+                <span class="typing-user"></span> is typing...
+            </div>
+            
+            <form id="message-form" class="message-form">
+                <div class="input-group">
+                    <input type="text" id="message-input" class="form-control" placeholder="Type a message...">
+                    <div class="file-upload-wrapper">
+                        <label for="file-input" class="file-label">
+                            <i class="fa fa-paperclip"></i>
+                        </label>
+                        <input type="file" id="file-input" class="file-input" style="display: none;">
+                    </div>
+                    <button type="submit" id="send-button" class="btn btn-primary">Send</button>
+                </div>
+                <div class="selected-file-display"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.4.1/socket.io.min.js"></script>
+    <script>
+       // Add this to your room.html template inside <script> tags
+// or include as a separate .js file
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Get references to elements
+    const messageForm = document.getElementById('message-form');
+    const messageInput = document.getElementById('message-input');
+    const fileInput = document.getElementById('file-input');
+    const sendButton = document.getElementById('send-button');
+    
+    // Room ID from the current page
+    const roomId = document.querySelector('[data-room-id]').dataset.roomId;
+    
+    // Socket.io connection (assuming you already have this setup)
+    const socket = io();
+    
+    // Join the room
+    socket.emit('join', {room: roomId});
+    
+    // Handle sending messages
+    messageForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const message = messageInput.value.trim();
+        
+        // If there's a file to upload
+        if (fileInput.files.length > 0) {
+            handleFileUpload();
+            return;
+        }
+        
+        // If there's a text message
+        if (message) {
+            socket.emit('message', {
+                room: roomId,
+                message: message
+            });
+            
+            messageInput.value = '';
+        }
+    });
+    
+    // Function to handle file uploads via AJAX
+    function handleFileUpload() {
+        const file = fileInput.files[0];
+        if (!file) return;
+        
+        // Disable send button while uploading
+        sendButton.disabled = true;
+        sendButton.textContent = 'Uploading...';
+        
+        // Create FormData object
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('room_id', roomId);
+        
+        // Send the file via AJAX instead of socket.io
+        fetch('/upload', {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin' // Include session cookies
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('File uploaded successfully:', data.file_url);
+                
+                // Add text message if there's any
+                const message = messageInput.value.trim();
+                if (message) {
+                    socket.emit('message', {
+                        room: roomId,
+                        message: message
+                    });
+                }
+                
+                // Reset form
+                messageInput.value = '';
+                fileInput.value = '';
+            } else {
+                console.error('Error uploading file:', data.error);
+                alert('Failed to upload file: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error uploading file:', error);
+            alert('Failed to upload file. Please try again.');
+        })
+        .finally(() => {
+            // Re-enable send button
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send';
+        });
+    }
+    
+    // Handle received messages (you likely already have this)
+    socket.on('message', function(data) {
+        // Add message to chat display
+        addMessageToChat(data);
+    });
+    
+    // Function to add messages to the chat display
+    function addMessageToChat(data) {
+        const messagesContainer = document.querySelector('.messages-container');
+        
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        
+        // Add user and timestamp
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'message-meta';
+        metaDiv.innerHTML = `<strong>${data.user}</strong> <span class="time">${data.time}</span>`;
+        messageDiv.appendChild(metaDiv);
+        
+        // Add message content
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.textContent = data.msg;
+        messageDiv.appendChild(contentDiv);
+        
+        // Add file attachment if present
+        if (data.file) {
+            const fileDiv = document.createElement('div');
+            fileDiv.className = 'file-attachment';
+            
+            // Determine if it's an image
+            const isImage = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'].includes(data.file.mimetype);
+            
+            if (isImage) {
+                // Display image preview
+                fileDiv.innerHTML = `
+                    <a href="${data.file.url}" target="_blank">
+                        <img src="${data.file.url}" alt="${data.file.filename}" class="image-preview">
+                    </a>
+                `;
+            } else {
+                // Display file link
+                fileDiv.innerHTML = `
+                    <a href="${data.file.url}" target="_blank" class="file-link">
+                        <i class="fa fa-file"></i> ${data.file.filename}
+                    </a>
+                `;
+            }
+            
+            messageDiv.appendChild(fileDiv);
+        }
+        
+        messagesContainer.appendChild(messageDiv);
+        
+        // Scroll to bottom
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+});
+  // Display selected filename when a file is chosen
+  document.getElementById('file-input').addEventListener('change', function(e) {
+        const fileDisplay = document.querySelector('.selected-file-display');
+        if (this.files.length > 0) {
+            fileDisplay.textContent = 'Selected file: ' + this.files[0].name;
+            fileDisplay.style.display = 'block';
+        } else {
+            fileDisplay.style.display = 'none';
+        }
+    });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

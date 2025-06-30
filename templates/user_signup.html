@@ -1,0 +1,503 @@
+{% include 'includes/flash_messages.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Request</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #2b3ff7;
+            --primary-light: #7289ff;
+            --accent-color: #3f37c9;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --bg-light: #f8f9fa;
+            --transition: all 0.3s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, white, #add8e6);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 0.6s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 10px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: var(--primary-color);
+            animation: growWidth 1.2s forwards ease-in-out;
+        }
+
+        @keyframes growWidth {
+            to {
+                width: 80px;
+            }
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        label {
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            text-align: left;
+            width: 100%;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            width: 100%;
+            border: none;
+            border-radius: 8px;
+            margin-top: 5px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background: var(--bg-light);
+            transition: var(--transition);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+            background-color: white;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            animation: fadeIn 0.5s forwards;
+            animation-delay: 0.8s;
+            opacity: 0;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+            width: 100%;
+            padding: 15px 0;
+            align-self: center;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        button:hover::before {
+            left: 100%;
+            transition: 0.5s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--primary-color);
+        }
+
+        a i {
+            margin-right: 5px;
+            transition: var(--transition);
+        }
+
+        a:hover i {
+            transform: translateX(-3px);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+            animation: fadeIn 0.5s forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.2s; }
+        .form-group:nth-child(2) { animation-delay: 0.3s; }
+        .form-group:nth-child(3) { animation-delay: 0.4s; }
+        .form-group:nth-child(4) { animation-delay: 0.5s; }
+        .form-group:nth-child(5) { animation-delay: 0.6s; }
+        .form-group:nth-child(6) { animation-delay: 0.7s; }
+
+        .file-input-container {
+            position: relative;
+        }
+
+        .file-input {
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            background-color: var(--bg-light);
+            border: 1px solid #e1e5eb;
+            border-radius: 8px;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .file-input-label i {
+            margin-right: 10px;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .file-input-label:hover {
+            background-color: white;
+            border-color: #d0d7de;
+        }
+
+        .file-name {
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--primary-color);
+            text-align: center;
+            display: none;
+            font-weight: 500;
+        }
+
+        .links {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem; /* Reduced margin */
+            flex-wrap: wrap;
+            animation: fadeIn 0.8s ease-out 1.5s backwards;
+            gap: 15px; /* Reduced gap */
+        }
+        
+        .links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem; /* Reduced font size */
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        
+        .links a:hover::after {
+            width: 100%;
+        }
+        
+        .links a:hover {
+            color: var(--accent-hover);
+        }
+        
+
+        /* Responsive Styling */
+        @media screen and (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 1.2rem 1.5rem;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                width: 100%;
+                padding: 1rem;
+                border-radius: 10px;
+            }
+        
+            input, select, textarea, .file-input-label {
+                padding: 8px;
+                font-size: 14px;
+            }
+            h2 {
+                font-size: 20px;
+            }
+        
+            .form-group {
+                margin-bottom: 10px;
+            }
+
+            button {
+                width: 100%;
+                padding: 15px 0;
+                align-self: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Registration Request</h2>
+        <form action="/register_request" method="POST" enctype="multipart/form-data" id="registrationForm">
+            <div class="form-group">
+                <label for="admission_no">Admission No:</label>
+                <input type="text" id="admission_no" name="admission_no" placeholder="Admission No" required>
+            </div>
+            <div class="form-group">
+                <label for="name">Full Name:</label>
+                <input type="text" id="name" name="name" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Email" required>
+            </div>
+            <div class="form-group">
+                <label for="semester">Semester:</label>
+                <select id="semester" name="semester" required>
+                    <option value="" disabled selected>Select Semester</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                </select>
+                
+            </div>
+            <div class="form-group">
+                <label for="department">Department:</label>
+                <select id="department" name="department" required>
+                    <option value="" disabled selected>Select Department</option>
+                    <option value="CSE">CSE</option>
+                    <option value="EEE">EEE</option>
+                    <option value="ME">ME</option>
+                    <option value="EC">EC</option>
+                    <option value="IT">IT</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="role">Role:</label>
+                <select id="role" name="role" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="student">Student</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="id_card">Attach your college ID card (recommended):</label>
+                <div class="file-input-container">
+                    <input type="file" id="id_card" name="id_card" class="file-input" accept="image/*">
+                    <label for="id_card" class="file-input-label">
+                        <i class="fas fa-upload"></i> Upload ID Card
+                    </label>
+                </div>
+                <small class="file-name" id="file-name">No file chosen</small>
+            </div>
+            <button type="submit">Send Request</button>
+        </form>
+        <div class="links">
+            <a href="/guest_home">Continue as Guest</a>
+            <a href="/login_admin">Admin Login</a>
+            <a href="/login_page">User Login</a>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript remains unchanged
+document.getElementById('id_card').addEventListener('change', function(e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : 'No file chosen';
+            document.getElementById('file-name').textContent = fileName;
+            document.getElementById('file-name').style.display = 'block';
+        });
+
+        
+        document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("registrationForm");
+    const fileInput = document.getElementById("id_card");
+    const fileNameDisplay = document.getElementById("file-name");
+
+    fileInput.addEventListener("change", function () {
+        fileNameDisplay.textContent = this.files.length > 0 ? this.files[0].name : "No file chosen";
+    });
+
+    form.addEventListener("submit", function (event) {
+        let isValid = true;
+
+        // Validate Admission No (only letters and numbers)
+        const admissionNo = document.getElementById("admission_no").value.trim();
+        if (!/^[a-zA-Z0-9]+$/.test(admissionNo)) {
+            alert("Admission No should contain only letters and numbers.");
+            isValid = false;
+        }
+
+        // Validate Full Name (only letters and spaces)
+        const fullName = document.getElementById("name").value.trim();
+        if (!/^[a-zA-Z\s]+$/.test(fullName)) {
+            alert("Full Name should only contain letters and spaces.");
+            isValid = false;
+        }
+
+        // Validate Email (proper format)
+        const email = document.getElementById("email").value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+            alert("Please enter a valid email address.");
+            isValid = false;
+        }
+
+        // Validate Semester selection
+        const semester = document.getElementById("semester").value;
+        if (semester === "") {
+            alert("Please select a semester.");
+            isValid = false;
+        }
+
+        // Validate Department selection
+        const department = document.getElementById("department").value;
+        if (department === "") {
+            alert("Please select a department.");
+            isValid = false;
+        }
+
+        // Validate Role selection
+        const role = document.getElementById("role").value;
+        if (role === "") {
+            alert("Please select a role.");
+            isValid = false;
+        }
+
+        // Validate ID Card upload (if provided, must be an image)
+        const file = fileInput.files[0];
+        if (file) {
+            const allowedExtensions = ["image/jpeg", "image/png", "image/jpg"];
+            if (!allowedExtensions.includes(file.type)) {
+                alert("Please upload a valid image file (JPG, JPEG, PNG).");
+                isValid = false;
+            }
+        }
+
+        if (!isValid) {
+            event.preventDefault(); // Prevent form submission if validation fails
+        }
+    });
+});
+
+        // Add focus effects to inputs
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+                this.parentElement.style.transition = 'transform 0.3s';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
