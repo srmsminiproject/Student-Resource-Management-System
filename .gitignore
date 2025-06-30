@@ -1,0 +1,10 @@
+# Ignore service account keys
+service-account-key.json
+
+# Ignore environment variables
+.env
+
+# Ignore IDE/editor settings
+.vscode/
+*.log
+service-account-key.json 
