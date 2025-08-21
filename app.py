@@ -45,12 +45,12 @@ ALLOWED_EXTENSIONS = {'pdf', 'ppt', 'pptx', 'png', 'jpg', 'jpeg'}
 
 app = Flask(__name__)
 socketio = SocketIO(app, cors_allowed_origins="*")
-app.config['SECRET_KEY'] = 'SRMS_2025'  # Replace with a strong secret key
-app.config['MONGO_URI'] = 'mongodb://localhost:27017/scholarsync'
-app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['SECRET_KEY'] =   # Replace with a strong secret key
+app.config['MONGO_URI'] = 
+app.config['MAIL_SERVER'] = 
 app.config['MAIL_PORT'] = 465
-app.config['MAIL_USERNAME'] = 'srmsminiproject@gmail.com'
-app.config['MAIL_PASSWORD'] = 'jwrztupytvicwnub'
+app.config['MAIL_USERNAME'] = 
+app.config['MAIL_PASSWORD'] = 
 app.config['MAIL_USE_TLS'] = False
 app.config['MAIL_USE_SSL'] = True
 mail = Mail(app)
@@ -184,7 +184,6 @@ def login():
     
     flash("Invalid credentials", "message")
     return render_template('login_page.html')
-
 
 
 @app.route('/change_password', methods=['GET', 'POST'])
